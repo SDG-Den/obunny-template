@@ -1,0 +1,281 @@
+{ self, inputs, ... }:
+{
+  flake.modules.nixos.obunny-options =
+    { config, lib, pkgs, ... }:
+    let
+      inherit (lib) mkOption types;
+
+      webappModule = types.submodule {
+        options = {
+          enable = mkOption {
+            type = types.bool;
+            default = true;
+          };
+          name = mkOption {
+            type = types.str;
+          };
+          url = mkOption {
+            type = types.str;
+          };
+        };
+      };
+
+      appLimitModule = types.submodule {
+        options = {
+          appId = mkOption { type = types.str; };
+          minutes = mkOption { type = types.int; default = 30; };
+        };
+      };
+    in
+    {
+      options.ojuny = {
+        primaryUser = mkOption {
+          type = types.str;
+          default = "parent";
+          description = "Primary parent account.";
+        };
+
+        childUser = mkOption {
+          type = types.str;
+          default = "child";
+          description = "Child account without wheel access and with passwordless login.";
+        };
+
+        repoPath = mkOption {
+          type = types.str;
+          default = "repos/nix-flake";
+          description = "Installed flake path, absolute or relative to the primary user's home.";
+        };
+
+        backup.enable = mkOption {
+          type = types.bool;
+          default = true;
+        };
+
+        patches = mkOption {
+          type = types.bool;
+          default = false;
+          description = "Automatically import patch modules placed under modules/patches.";
+        };
+
+        kernel = mkOption {
+          type = types.enum [ "lts" "latest" "zen" ];
+          default = "lts";
+        };
+
+        time.auto = mkOption {
+          type = types.bool;
+          default = false;
+        };
+
+        audio = {
+          enable = mkOption {
+            type = types.bool;
+            default = true;
+          };
+          sampleRate = mkOption {
+            type = types.int;
+            default = 48000;
+          };
+          quantum = mkOption {
+            type = types.int;
+            default = 1024;
+          };
+          jack = mkOption {
+            type = types.bool;
+            default = false;
+          };
+        };
+
+        power.lidPolicy = mkOption {
+          type = types.enum [ "suspend" "ignore" "clamshell" ];
+          default = "suspend";
+        };
+
+        hardware.profile = mkOption {
+          type = types.str;
+          default = "auto";
+        };
+
+        gpu = mkOption {
+          type = types.enum [ "auto" "intel" "amd" "nvidia" "generic" "none" ];
+          default = "auto";
+        };
+
+        autoupdate = {
+          enable = mkOption {
+            type = types.bool;
+            default = true;
+          };
+          remote = mkOption {
+            type = types.str;
+            default = "origin";
+          };
+          branch = mkOption {
+            type = types.str;
+            default = "main";
+          };
+        };
+
+        obunny = {
+          input = {
+            layout = mkOption {
+              type = types.str;
+              default = "us";
+            };
+            variant = mkOption {
+              type = types.str;
+              default = "";
+            };
+          };
+
+          screensaver = {
+            enable = mkOption {
+              type = types.bool;
+              default = true;
+            };
+            idleMinutes = mkOption {
+              type = types.int;
+              default = 10;
+            };
+          };
+
+          drawer.apps = {
+            browser = mkOption { type = types.bool; default = true; };
+            office = mkOption { type = types.bool; default = true; };
+            media = mkOption { type = types.bool; default = true; };
+            art = mkOption { type = types.bool; default = false; };
+            reference = mkOption { type = types.bool; default = false; };
+          };
+
+          adminDesktop = {
+            enable = mkOption {
+              type = types.bool;
+              default = false;
+            };
+            group = mkOption {
+              type = types.str;
+              default = "wheel";
+            };
+            nixSettingsGui = mkOption {
+              type = types.bool;
+              default = false;
+            };
+          };
+
+          office.enable = mkOption {
+            type = types.bool;
+            default = true;
+          };
+
+          terminal = {
+            enable = mkOption {
+              type = types.bool;
+              default = false;
+            };
+            distribution = mkOption {
+              type = types.enum [ "debian" "ubuntu" "fedora" "arch" ];
+              default = "debian";
+            };
+          };
+
+          flatpak = {
+            enable = mkOption {
+              type = types.bool;
+              default = false;
+            };
+            apps = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              description = "Declarative Flatpak application refs.";
+            };
+          };
+
+          educational.bundles = {
+            age6to8.enable = mkOption {
+              type = types.bool;
+              default = true;
+            };
+            age9to11.enable = mkOption {
+              type = types.bool;
+              default = false;
+            };
+            age12to14.enable = mkOption {
+              type = types.bool;
+              default = false;
+            };
+          };
+
+          webapps = mkOption {
+            type = types.attrsOf webappModule;
+            default = {
+              youtube = {
+                enable = true;
+                name = "YouTube";
+                url = "https://www.youtube.com";
+              };
+            };
+            description = "Web applications managed by the shared browser policy.";
+          };
+
+          browser = {
+            enable = mkOption {
+              type = types.bool;
+              default = true;
+            };
+            default = mkOption {
+              type = types.enum [ "firefox" "chromium" ];
+              default = "firefox";
+            };
+            allow = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              description = "URL, IP and wildcard patterns allowed by the shared browser policy.";
+            };
+            deny = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              description = "URL, IP and wildcard patterns blocked by the shared browser policy.";
+            };
+          };
+
+          timelock = {
+            enable = mkOption {
+              type = types.bool;
+              default = true;
+            };
+            dailyMinutes = mkOption {
+              type = types.int;
+              default = 120;
+            };
+            perApp = mkOption {
+              type = types.listOf appLimitModule;
+              default = [ ];
+            };
+            strictness = mkOption {
+              type = types.enum [ "gentle" "balanced" "strict" ];
+              default = "balanced";
+            };
+            warnBeforeMinutes = mkOption {
+              type = types.int;
+              default = 10;
+            };
+            graceMinutes = mkOption {
+              type = types.int;
+              default = 5;
+            };
+          };
+        };
+      };
+
+      config = {
+        environment.variables.OJUNY_REPO_PATH =
+          if lib.hasPrefix "/" config.ojuny.repoPath then
+            config.ojuny.repoPath
+          else
+            "/home/${config.ojuny.primaryUser}/${config.ojuny.repoPath}";
+
+        environment.etc."ojuny/flake-path".text = config.environment.variables.OJUNY_REPO_PATH + "\n";
+      };
+    };
+}

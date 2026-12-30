@@ -1,0 +1,44 @@
+/*
+  @menu
+  displayname = "App drawer";
+  icon = "view-app-grid-symbolic";
+  order = 30;
+  description = "Applications available in the Obunny session";
+  category = "03-Desktop";
+*/
+
+{ self, inputs, ... }:
+{
+  flake.modules.nixos.desktop-appdrawer =
+    { ... }:
+    {
+      config = {
+        # @option widget = "switch"; label = "App drawer"; group = "Drawer";
+        desktop.obunny.drawer.enable = true;
+
+        # @option widget = "spin"; label = "Columns"; group = "Drawer"; min = 1; max = 12;
+        desktop.obunny.drawer.columns = 6;
+
+        # @option widget = "spin"; label = "Icon size"; group = "Drawer"; min = 32; max = 128; unit = "px";
+        desktop.obunny.drawer.iconSize = 64;
+
+        # @option widget = "switch"; label = "GNOME basic apps"; group = "Applications"; description = "Add Nautilus, GNOME Text Editor, Calculator, Evince, Eye of GNOME, Totem and GNOME Music.";
+        desktop.obunny.gnomeApps.enable = true;
+
+        # @option widget = "switch"; label = "Browser"; group = "Applications";
+        ojuny.obunny.drawer.apps.browser = true;
+
+        # @option widget = "switch"; label = "Office suite"; group = "Applications";
+        ojuny.obunny.drawer.apps.office = true;
+
+        # @option widget = "switch"; label = "Media player"; group = "Applications";
+        ojuny.obunny.drawer.apps.media = true;
+
+        # @option widget = "switch"; label = "Art tools"; group = "Applications";
+        ojuny.obunny.drawer.apps.art = false;
+
+        # @option widget = "switch"; label = "Reference tools"; group = "Applications";
+        ojuny.obunny.drawer.apps.reference = false;
+      };
+    };
+}
