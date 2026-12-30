@@ -2,6 +2,7 @@
 set -euo pipefail
 
 root="${OJUNY_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+TARGET_ROOT="${OJUNY_TARGET_ROOT:-}"
 helper="$root/scripts/flake_structure.py"
 force=0
 while [ "$#" -gt 0 ]; do
@@ -14,19 +15,106 @@ while [ "$#" -gt 0 ]; do
 done
 
 hw_file="$(python3 "$helper" --root "$root" --non-interactive path --module hardware --fallback modules/05-system/00-hardware.nix)"
+normalize_hardware() {
+  local target_root="$1"
+  local hardware="$2"
+  python3 - "$target_root" "$hardware" <<'PY'
+import os
+import re
+import subprocess
+import sys
+
+target_root = sys.argv[1] or "/"
+hardware = sys.argv[2]
+if target_root == "/":
+    sys.stdout.write(hardware)
+    sys.exit(0)
+
+
+def command_output(command):
+    result = subprocess.run(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    if result.returncode != 0:
+        return ""
+    return result.stdout.strip()
+
+
+def device_uuid(device):
+    if not device or device.startswith("none"):
+        return ""
+    source = device.split("[", 1)[0]
+    return command_output(["blkid", "-c", "/dev/null", "-s", "UUID", "-o", "value", source])
+
+
+for mount in re.findall(r'fileSystems\."([^"]+)"\s*=\s*\{', hardware):
+    mount_path = target_root if mount == "/" else os.path.join(target_root, mount.lstrip("/"))
+    source = command_output(["findmnt", "-n", "-o", "SOURCE", "--target", mount_path])
+    uuid = device_uuid(source)
+    if not uuid:
+        continue
+    pattern = r'(fileSystems\."' + re.escape(mount) + r'"\s*=\s*\{[^}]*?device\s*=\s*")[^"]+(")'
+    hardware = re.sub(
+        pattern,
+        lambda match: match.group(1) + "/dev/disk/by-uuid/" + uuid + match.group(2),
+        hardware,
+        count=1,
+        flags=re.DOTALL,
+    )
+
+swaps = []
+try:
+    with open("/proc/swaps", encoding="utf-8") as handle:
+        next(handle, None)
+        for line in handle:
+            device = line.split()[0]
+            if not device.startswith("/dev/") or device.startswith("/dev/zram"):
+                continue
+            uuid = device_uuid(device)
+            if uuid and uuid not in swaps:
+                swaps.append(uuid)
+except OSError:
+    pass
+if swaps:
+    swap_block = "  swapDevices = [\n" + "\n".join(
+        '    { device = "/dev/disk/by-uuid/{}"; }'.format(uuid) for uuid in swaps
+    ) + "\n  ];"
+    hardware = re.sub(
+        r"  swapDevices\s*=\s*\[.*?\];",
+        swap_block,
+        hardware,
+        count=1,
+        flags=re.DOTALL,
+    )
+sys.stdout.write(hardware)
+PY
+}
+
 if [ -f "$hw_file" ] && [ "$force" -eq 0 ]; then
   echo "generate-hw: $hw_file exists; pass --force to overwrite" >&2
   exit 1
 fi
 
 raw=""
-if command -v nixos-generate-config >/dev/null 2>&1; then
+if [ -n "$TARGET_ROOT" ] && [ "$TARGET_ROOT" != "/" ]; then
+  echo "generate-hw: generating for the target root $TARGET_ROOT"
+  nixos-generate-config --root "$TARGET_ROOT" >/dev/null
+  hardware_path="$TARGET_ROOT/etc/nixos/hardware-configuration.nix"
+  if [ ! -f "$hardware_path" ]; then
+    echo "generate-hw: nixos-generate-config wrote no $hardware_path" >&2
+    exit 1
+  fi
+  raw="$(cat "$hardware_path")"
+  rm -f "$TARGET_ROOT/etc/nixos/configuration.nix" "$hardware_path"
+elif [ -f /etc/nixos/hardware-configuration.nix ]; then
+  raw="$(cat /etc/nixos/hardware-configuration.nix)"
+elif command -v nixos-generate-config >/dev/null 2>&1; then
   raw="$(nixos-generate-config --show-hardware-config 2>/dev/null || true)"
 fi
-
-if [ -z "$raw" ] && [ -f /etc/nixos/hardware-configuration.nix ]; then
-  raw="$(cat /etc/nixos/hardware-configuration.nix)"
-fi
+raw="$(normalize_hardware "${TARGET_ROOT:-/}" "$raw")"
 
 if [ -z "$raw" ]; then
   raw="{ config, lib, pkgs, modulesPath, ... }: { imports = [ ]; fileSystems.\"/\" = { device = \"/dev/disk/by-label/nixos\"; fsType = \"ext4\"; }; swapDevices = [ ]; nixpkgs.hostPlatform = lib.mkDefault \"x86_64-linux\"; }"

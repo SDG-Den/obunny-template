@@ -55,14 +55,84 @@ def profile_for(report, root, forced=None):
     return "", "unmatched"
 
 
-def hardware_body(root, target_root):
-    command = ["nixos-generate-config", "--root", target_root, "--show-hardware-config"]
+def run_output(command):
     result = subprocess.run(command, capture_output=True, text=True, check=False)
-    if result.returncode == 0 and result.stdout.strip():
-        return result.stdout.strip()
-    fallback = pathlib.Path(target_root) / "etc" / "nixos" / "hardware-configuration.nix"
+    if result.returncode != 0:
+        return ""
+    return result.stdout.strip()
+
+
+def device_uuid(device):
+    if not device or device.startswith("none"):
+        return ""
+    source = device.split("[", 1)[0]
+    return run_output(["blkid", "-c", "/dev/null", "-s", "UUID", "-o", "value", source])
+
+
+def normalize_hardware(hardware, target_root):
+    if not target_root or os.path.abspath(target_root) == "/":
+        return hardware
+    for mount in re.findall(r'fileSystems\."([^"]+)"\s*=\s*\{', hardware):
+        mount_path = target_root if mount == "/" else os.path.join(target_root, mount.lstrip("/"))
+        source = run_output(["findmnt", "-n", "-o", "SOURCE", "--target", mount_path])
+        uuid = device_uuid(source)
+        if not uuid:
+            continue
+        pattern = r'(fileSystems\."' + re.escape(mount) + r'"\s*=\s*\{[^}]*?device\s*=\s*")[^"]+(")'
+        hardware = re.sub(
+            pattern,
+            lambda match: match.group(1) + "/dev/disk/by-uuid/" + uuid + match.group(2),
+            hardware,
+            count=1,
+            flags=re.DOTALL,
+        )
+
+    swaps = []
+    try:
+        with open("/proc/swaps", encoding="utf-8") as handle:
+            next(handle, None)
+            for line in handle:
+                device = line.split()[0]
+                if not device.startswith("/dev/") or device.startswith("/dev/zram"):
+                    continue
+                uuid = device_uuid(device)
+                if uuid and uuid not in swaps:
+                    swaps.append(uuid)
+    except OSError:
+        pass
+    if swaps:
+        swap_block = "  swapDevices = [\n" + "\n".join(
+            '    { device = "/dev/disk/by-uuid/{}"; }'.format(uuid) for uuid in swaps
+        ) + "\n  ];"
+        hardware = re.sub(
+            r"  swapDevices\s*=\s*\[.*?\];",
+            swap_block,
+            hardware,
+            count=1,
+            flags=re.DOTALL,
+        )
+    return hardware
+
+
+def hardware_body(root, target_root):
+    target = os.path.abspath(target_root)
+    hardware_path = pathlib.Path(target) / "etc" / "nixos" / "hardware-configuration.nix"
+    configuration_path = pathlib.Path(target) / "etc" / "nixos" / "configuration.nix"
+    existed = hardware_path.exists()
+    configuration_existed = configuration_path.exists()
+    command = ["nixos-generate-config"] if target == "/" else ["nixos-generate-config", "--root", target]
+    subprocess.run(command, capture_output=True, text=True, check=False)
+    if hardware_path.is_file():
+        body = hardware_path.read_text(encoding="utf-8")
+        if target != "/":
+            if not existed and hardware_path.exists():
+                hardware_path.unlink()
+            if not configuration_existed and configuration_path.exists():
+                configuration_path.unlink()
+        return normalize_hardware(body, target)
+    fallback = pathlib.Path(target) / "etc" / "nixos" / "hardware-configuration.nix"
     if fallback.is_file():
-        return fallback.read_text(encoding="utf-8")
+        return normalize_hardware(fallback.read_text(encoding="utf-8"), target)
     return """{ config, lib, pkgs, modulesPath, ... }: {
   imports = [ ];
   fileSystems."/" = { device = "/dev/disk/by-label/nixos"; fsType = "ext4"; };
