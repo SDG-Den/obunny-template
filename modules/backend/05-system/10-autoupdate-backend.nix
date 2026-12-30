@@ -6,7 +6,11 @@
       cfg = config.ojuny.autoupdate;
       primary = config.ojuny.primaryUser;
       primaryHome = "/home/${primary}";
-      repoPath = config.environment.variables.OJUNY_REPO_PATH;
+      repoPath =
+        if lib.hasPrefix "/" config.ojuny.repoPath then
+          config.ojuny.repoPath
+        else
+          "/home/${primary}/${config.ojuny.repoPath}";
       helper = import ../../../packages/autoupdate.nix {
         inherit pkgs primaryHome repoPath;
         primaryUser = primary;

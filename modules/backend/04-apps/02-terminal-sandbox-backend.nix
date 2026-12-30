@@ -15,6 +15,7 @@
       homeDir = "/home/${child}/.local/share/obunny-terminal/${cfg.distribution}";
       desktopItem = pkgs.makeDesktopItem {
         name = "obunny-terminal";
+        desktopName = "Obunny Terminal";
         exec = "${pkgs.foot}/bin/foot ${pkgs.podman}/bin/podman exec -it --workdir /home/kid obunny-terminal /bin/bash -l";
         icon = "utilities-terminal";
         categories = [ "System" "TerminalEmulator" ];

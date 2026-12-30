@@ -16,6 +16,9 @@
       self.modules.nixos.system-bootloader
       self.modules.nixos.system-facter
       self.modules.nixos.system-secureboot
+      self.modules.nixos.system-recovery-backend
+      self.modules.nixos.system-multiboot-backend
+      self.modules.nixos.system-bootorder
       self.modules.nixos.system-networking
       self.modules.nixos.system-bluetooth
       self.modules.nixos.system-graphics
@@ -53,6 +56,7 @@
 
       home-manager.sharedModules = [
         self.modules.homeManager.users-user-editor
+        self.modules.homeManager.applications-webapps
       ];
     };
   };

@@ -14,14 +14,17 @@ def main():
     parser.add_argument("--shell", required=True)
     args = parser.parse_args()
 
+    for name in ("home", "flake_path", "username", "hostname", "shell"):
+        if not getattr(args, name):
+            print("seed-home: --{} must not be empty".format(name.replace("_", "-")), file=sys.stderr)
+            return 2
+
     target = pathlib.Path(args.home) / ".config" / "nix-settings-gui" / "config.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     data = {
         "flake_path": args.flake_path,
         "rebuild_command": "sudo ojuny rebuild",
     }
-    if args.shell and args.shell != "bash":
-        data["terminal_command"] = "{} -e".format(args.shell)
     target.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print("seed-home: wrote {}".format(target))
     return 0

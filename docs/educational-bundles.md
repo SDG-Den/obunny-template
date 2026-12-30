@@ -7,7 +7,7 @@ the 6 to 14 range:
 - Age 9 to 11: GCompris, Tux Paint, Anki and Krita.
 - Age 12 to 14: Anki, Krita, Inkscape and GIMP.
 
-Each bundle is a switch. Enabling a bundle adds its applications to the Obunny
-drawer allowlist automatically, installs the packages through the desktop
-allowlist and deduplicates applications shared between bundles. The parent does
-not configure the drawer separately for educational apps.
+Each bundle is a switch. Enabling a bundle adds its applications to the shared
+keyed application registry automatically, installs them through
+`desktop.obunny.apps`, and deduplicates applications shared between bundles.
+The parent does not configure the drawer separately for educational apps.

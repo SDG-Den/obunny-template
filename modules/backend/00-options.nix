@@ -17,6 +17,10 @@
           url = mkOption {
             type = types.str;
           };
+          icon = mkOption {
+            type = types.nullOr types.path;
+            default = null;
+          };
         };
       };
 
@@ -247,6 +251,12 @@
             };
           };
 
+          webappsEnable = mkOption {
+            type = types.bool;
+            default = true;
+            description = "Enable generated Chromium web apps governed by the shared browser policy.";
+          };
+
           webapps = mkOption {
             type = types.attrsOf webappModule;
             default = {
@@ -254,6 +264,7 @@
                 enable = true;
                 name = "YouTube";
                 url = "https://www.youtube.com";
+                icon = null;
               };
             };
             description = "Web applications managed by the shared browser policy.";
@@ -271,12 +282,17 @@
             allow = mkOption {
               type = types.listOf types.str;
               default = [ ];
-              description = "URL, IP and wildcard patterns allowed by the shared browser policy.";
+              description = "URL, IP and wildcard patterns allowed by the shared browser policy. A non-empty explicit list activates default-deny mode.";
             };
             deny = mkOption {
               type = types.listOf types.str;
               default = [ ];
               description = "URL, IP and wildcard patterns blocked by the shared browser policy.";
+            };
+            dnsFilter = mkOption {
+              type = types.bool;
+              default = true;
+              description = "Enable local Blocky DNS ad and family filtering with local resolver wiring.";
             };
           };
 
@@ -316,7 +332,11 @@
           else
             "/home/${config.ojuny.primaryUser}/${config.ojuny.repoPath}";
 
-        environment.etc."ojuny/flake-path".text = config.environment.variables.OJUNY_REPO_PATH + "\n";
+        environment.etc."ojuny/flake-path".text =
+          if lib.hasPrefix "/" config.ojuny.repoPath then
+            config.ojuny.repoPath + "\n"
+          else
+            "/home/${config.ojuny.primaryUser}/${config.ojuny.repoPath}\n";
       };
     };
 }

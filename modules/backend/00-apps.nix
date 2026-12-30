@@ -9,7 +9,7 @@
       };
 
       appCatalog = {
-        libreoffice = entry pkgs.libreoffice "libreoffice-startcenter.desktop" "libreoffice" "edit";
+        libreoffice = entry pkgs.libreoffice-qt "libreoffice-startcenter.desktop" "libreoffice" "edit";
         vlc = entry pkgs.vlc "vlc.desktop" "vlc" "view";
         krita = entry pkgs.krita "krita.desktop" "krita" "edit";
         anki = entry pkgs.anki "anki.desktop" "anki" "learn";
@@ -47,7 +47,7 @@
               if cfg.browser.default == "chromium" then
                 entry pkgs.chromium "chromium.desktop" "chromium" "tools"
               else
-                entry pkgs.firefox "firefox.desktop" "firefox" "tools";
+                entry pkgs.firefox-esr "firefox-esr.desktop" "firefox" "tools";
           }
         else
           { };

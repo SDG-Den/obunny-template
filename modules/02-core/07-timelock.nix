@@ -21,7 +21,7 @@
         # @option widget = "spin"; label = "Daily screen time"; group = "Limits"; min = 15; max = 1440; step = 15; unit = "min";
         ojuny.obunny.timelock.dailyMinutes = 120;
 
-        # @option widget = "table-list"; label = "Per-application limits"; group = "Limits"; columns = [ "appId" "minutes" ]; columnTypes = [ "str" "int" ]; firstValueEditable = true; description = "Application identifiers and their daily minute limits.";
+        # @option widget = "table-list"; label = "Per-application limits"; group = "Limits"; columns = [ "appId" "minutes" ]; columnTypes = [ "str" "int" ]; firstValueEditable = true; description = "Application identifiers (Mango appid) and their daily minute limits. Time counts while the application is open, not only while focused.";
         ojuny.obunny.timelock.perApp = [ ];
 
         # @option widget = "dropdown"; label = "Strictness"; group = "Enforcement"; choices = [ "gentle" "balanced" "strict" ]; description = "gentle warns only, balanced warns and repeats, strict uses critical reminders. Limits never hard-close applications.";

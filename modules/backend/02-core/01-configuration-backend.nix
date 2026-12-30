@@ -2,6 +2,14 @@
 {
   flake.modules.nixos.system-configuration-backend =
     { config, lib, pkgs, ... }:
+    let
+      primary = config.ojuny.primaryUser;
+      repoPath =
+        if lib.hasPrefix "/" config.ojuny.repoPath then
+          config.ojuny.repoPath
+        else
+          "/home/${primary}/${config.ojuny.repoPath}";
+    in
     {
       config = {
         programs.zsh.enable = true;
@@ -20,7 +28,7 @@
         system.nixos.distroName = "Obunny";
         system.nixos.distroId = "obunny";
 
-        environment.variables.OJUNY_FLAKE = "path:${config.environment.variables.OJUNY_REPO_PATH}";
+        environment.variables.OJUNY_FLAKE = "path:${repoPath}";
         environment.etc."ojuny/flake-source".text = "${self.outPath}\n";
       };
     };

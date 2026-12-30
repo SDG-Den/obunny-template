@@ -10,6 +10,7 @@
         let
           desktopItem = pkgs.makeDesktopItem {
             name = id;
+            desktopName = app.name;
             exec = "${pkgs.flatpak}/bin/flatpak run --system ${id}";
             icon = app.icon;
             categories = [ "Utility" ];

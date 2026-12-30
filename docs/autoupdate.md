@@ -1,12 +1,19 @@
 # Auto update
 
-The Auto update page is enabled by default. On boot a oneshot service runs
-before the display manager. It fetches the configured remote and branch,
-fast-forwards the installed flake checkout, and runs
-`nixos-rebuild switch --flake <repo>#<host>`.
+The Auto update page is enabled by default. It uses the upstream NixOS
+`system.autoUpgrade` service with `operation = "switch"`, `upgrade = false`,
+the installed flake path, and the generated `ojuny.systemHost` attribute. The
+daily timer is removed so updates run on boot only.
 
-Every failure path exits successfully after writing a log line, so a network
-failure, a non-fast-forward checkout or a rebuild failure never blocks boot.
-The service timeout bounds a slow update attempt. The parent can edit the
-configuration on their own machine, push it to the git host, and have the child
-device apply it on the next boot.
+A small fetch condition helper runs before the upstream rebuild. It runs git as
+the primary parent account, fetches the configured remote and branch, updates
+the checkout as a mirror of that branch, and exits 1 to skip the rebuild when
+the commit is unchanged or the fetch fails. Exit 0 continues to the upstream
+`nixos-rebuild switch` command. Fetch failures and failed rebuilds do not stop
+the boot from reaching the display manager; a failed rebuild leaves the
+previous generation running.
+
+The parent account owns the checkout and its git configuration. Uncommitted
+edits on the device are discarded by the mirror update. The lockfile is
+authoritative because `upgrade = false`. Kernel and initrd changes become the
+boot default and take effect on the next reboot.

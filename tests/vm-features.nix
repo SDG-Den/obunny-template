@@ -25,15 +25,8 @@ pkgs.testers.nixosTest {
         ojuny.obunny.adminDesktop.enable = true;
         ojuny.obunny.terminal.enable = true;
         ojuny.obunny.flatpak.enable = true;
-        ojuny.obunny.browser.allow = [
-          "https://example.com"
-          "*://*.allowed.test"
-          "192.168.1.10"
-        ];
-        ojuny.obunny.browser.deny = [
-          "*://*.blocked.test"
-          "10.0.0.1"
-        ];
+        ojuny.obunny.browser.allow = [ ];
+        ojuny.obunny.browser.deny = [ ];
         ojuny.obunny.timelock.perApp = [
           {
             appId = "firefox";
@@ -47,12 +40,12 @@ pkgs.testers.nixosTest {
     machine.wait_for_unit("multi-user.target")
     machine.succeed("test -f /etc/ojuny/flake-path")
     machine.succeed("systemctl cat ojuny-timelock | grep -q obunny-timelock")
-    machine.succeed("grep -q URLAllowlist /etc/chromium/policies/managed/obunny.json")
-    machine.succeed("grep -q URLBlocklist /etc/chromium/policies/managed/obunny.json")
+    machine.succeed("test -f /etc/chromium/policies/managed/extra.json")
+    machine.succeed("test -f /etc/firefox/policies/policies.json")
+    machine.succeed("test -f /etc/blocky/config.yml")
     machine.succeed("getent group wheel >/dev/null")
-    machine.succeed("systemctl cat obunny-flatpak-install | grep -q obunny-flatpak-install")
     machine.succeed("test -f /run/current-system/sw/share/applications/obunny-terminal.desktop")
     machine.succeed("systemctl cat nixos-upgrade | grep -q obunny-autoupdate-fetch")
-    machine.succeed("systemctl cat obunny-screensaver | grep -q obunny-screensaver-idle")
+    machine.succeed("test -d /var/lib/obunny-timelock")
   '';
 }

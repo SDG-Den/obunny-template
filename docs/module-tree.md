@@ -53,24 +53,28 @@ differs from the generator output.
 - `modules/05-system/08-facter.nix`
 - `modules/05-system/09-secureboot.nix`
 - `modules/05-system/10-autoupdate.nix`
-- `modules/05-system/_00-ssh-test.nix`
 
 ## `backend`
 
 - `modules/backend/00-apps.nix`
 - `modules/backend/00-hardware-quirks.nix`
 - `modules/backend/00-options.nix`
+- `modules/backend/01-users/01-users-backend.nix`
+- `modules/backend/01-users/03-user-editor.nix`
 - `modules/backend/02-core/01-configuration-backend.nix`
+- `modules/backend/02-core/02-input-backend.nix`
 - `modules/backend/02-core/02-networking-backend.nix`
 - `modules/backend/02-core/04-graphics-backend.nix`
+- `modules/backend/02-core/04-nix-backend.nix`
 - `modules/backend/02-core/05-management-backend.nix`
 - `modules/backend/02-core/05-power-backend.nix`
 - `modules/backend/02-core/06-audio-backend.nix`
 - `modules/backend/02-core/06-lock-backend.nix`
 - `modules/backend/02-core/07-timelock-backend.nix`
-- `modules/backend/03-desktop/02-screensaver-backend.nix`
+- `modules/backend/03-desktop/01-styling-backend.nix`
 - `modules/backend/03-desktop/04-admin-desktop-backend.nix`
 - `modules/backend/04-apps/02-terminal-sandbox-backend.nix`
+- `modules/backend/04-apps/03-office-backend.nix`
 - `modules/backend/04-apps/04-flatpak-backend.nix`
 - `modules/backend/04-apps/06-webapps-backend.nix`
 - `modules/backend/04-apps/07-browser-backend.nix`
@@ -79,7 +83,14 @@ differs from the generator output.
 - `modules/backend/05-system/09-secureboot-backend.nix`
 - `modules/backend/05-system/10-autoupdate-backend.nix`
 - `modules/backend/05-system/10-hardware-profile.nix`
+- `modules/backend/05-system/11-boot.nix`
 - `modules/backend/05-system/bootorder.sh`
+- `modules/backend/05-system/device-quirks.nix`
+- `modules/backend/05-system/lanzaboote-cleanup.sh`
+- `modules/backend/05-system/multiboot-cleanup.sh`
+- `modules/backend/05-system/multiboot.sh`
+- `modules/backend/05-system/recovery-cleanup.sh`
+- `modules/backend/05-system/recovery-install.sh`
 
 ## `flake`
 
