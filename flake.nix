@@ -55,6 +55,21 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
+
+    chromium-webapps.url = "github:chobbledotcom/nix-chromium-webapps";
+
+    ojuny-cli = {
+      url = "github:ojuny-project/ojuny-cli";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    nix-cache-discovery = {
+      url = "github:ojuny-project/nix-cache-discovery";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+
     deploy-rs = {
       url = "github:serokell/deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";

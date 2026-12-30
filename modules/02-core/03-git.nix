@@ -13,11 +13,16 @@
     { ... }:
     {
       config = {
-        # @option widget = "switch"; label = "Enable git"; group = "Git";
         programs.git.enable = true;
 
         # @option widget = "text"; label = "Default branch"; group = "Git";
         programs.git.config.init.defaultBranch = "main";
+
+        # @option widget = "text"; label = "Commit name"; group = "Git"; description = "Empty leaves git asking for an identity.";
+        programs.git.config.user.name = "";
+
+        # @option widget = "text"; label = "Commit email"; group = "Git"; description = "Empty leaves git asking for an identity.";
+        programs.git.config.user.email = "";
       };
     };
 }

@@ -4,28 +4,50 @@
     { config, lib, pkgs, ... }:
     let
       cfg = config.ojuny.autoupdate;
-      updater = import ../../../packages/autoupdate.nix {
-        inherit pkgs;
-        repoPath = config.environment.variables.OJUNY_REPO_PATH;
+      primary = config.ojuny.primaryUser;
+      primaryHome = "/home/${primary}";
+      repoPath = config.environment.variables.OJUNY_REPO_PATH;
+      helper = import ../../../packages/autoupdate.nix {
+        inherit pkgs primaryHome repoPath;
+        primaryUser = primary;
         remote = cfg.remote;
         branch = cfg.branch;
-        host = config.networking.hostName;
       };
     in
     {
       config = lib.mkIf cfg.enable {
-        systemd.services.obunny-autoupdate = {
-          description = "Pull and apply the latest remote Obunny configuration";
-          wantedBy = [ "multi-user.target" ];
-          after = [ "network-online.target" ];
-          wants = [ "network-online.target" ];
-          before = [ "display-manager.service" ];
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            ExecStart = "${updater}/bin/obunny-autoupdate";
-            TimeoutStartSec = "15min";
+        assertions = [
+          {
+            assertion = config.users.users ? ${primary};
+            message = "ojuny.autoupdate.enable requires the primary user '${primary}'.";
+          }
+        ];
+
+        system.autoUpgrade = {
+          enable = true;
+          operation = "switch";
+          flake = "${repoPath}#${config.ojuny.systemHost}";
+          upgrade = false;
+          allowReboot = false;
+          randomizedDelaySec = "0";
+          persistent = false;
+          runGarbageCollection = false;
+        };
+
+        systemd.services.nixos-upgrade = {
+          wantedBy = lib.mkForce [ "multi-user.target" ];
+          after = [ "local-fs.target" ];
+          before = [
+            "plymouth-quit.service"
+            "plymouth-quit-wait.service"
+            "display-manager.service"
+          ];
+          startAt = lib.mkForce [ ];
+          unitConfig = {
+            RequiresMountsFor = lib.escapeShellArg repoPath;
+            ConditionPathIsDirectory = repoPath;
           };
+          serviceConfig.ExecCondition = "${helper}/bin/obunny-autoupdate-fetch";
         };
       };
     };

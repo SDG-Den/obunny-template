@@ -15,11 +15,11 @@
       imports = [ self.modules.nixos.applications-flatpak-backend ];
 
       config = {
-        # @option widget = "switch"; label = "Enable Flatpak"; group = "Flatpak"; description = "Install declarative Flatpak refs system-wide without exposing Flatpak management to the child session.";
+        # @option widget = "switch"; label = "Enable Flatpak"; group = "Flatpak"; description = "Install declarative system Flatpak applications without a Flatpak store or management surface in the child session.";
         ojuny.obunny.flatpak.enable = false;
 
-        # @option widget = "list"; label = "Applications"; group = "Flatpak"; itemLabel = "ref"; addLabel = "Add Flatpak ref"; visibleWhen.path = "ojuny.obunny.flatpak.enable"; visibleWhen.equals = true;
-        ojuny.obunny.flatpak.apps = [ ];
+        # @option widget = "table-attrset"; label = "Applications"; group = "Flatpak"; columns = [ "enable" "name" "icon" "category" ]; columnTypes = [ "bool" "str" "str" "str" ]; keyEditable = true; visibleWhen.path = "ojuny.obunny.flatpak.enable"; visibleWhen.equals = true;
+        ojuny.obunny.flatpak.apps = { };
       };
     };
 }

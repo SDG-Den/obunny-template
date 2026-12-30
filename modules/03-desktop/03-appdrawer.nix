@@ -28,9 +28,6 @@
         # @option widget = "switch"; label = "Browser"; group = "Applications";
         ojuny.obunny.drawer.apps.browser = true;
 
-        # @option widget = "switch"; label = "Office suite"; group = "Applications";
-        ojuny.obunny.drawer.apps.office = true;
-
         # @option widget = "switch"; label = "Media player"; group = "Applications";
         ojuny.obunny.drawer.apps.media = true;
 
@@ -39,6 +36,9 @@
 
         # @option widget = "switch"; label = "Reference tools"; group = "Applications";
         ojuny.obunny.drawer.apps.reference = false;
+
+        # @option widget = "list"; itemType = "string"; label = "Hidden applications"; group = "Applications"; itemLabel = "app id"; addLabel = "Hide app"; description = "Application ids to omit from the drawer. Browser, office, terminal, educational and web app pages add their enabled apps automatically.";
+        ojuny.obunny.drawer.hidden = [ ];
       };
     };
 }

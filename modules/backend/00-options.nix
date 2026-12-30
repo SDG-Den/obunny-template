@@ -26,19 +26,51 @@
           minutes = mkOption { type = types.int; default = 30; };
         };
       };
+
+      appEntryModule = types.submodule {
+        options = {
+          package = mkOption { type = types.package; };
+          desktop = mkOption { type = types.str; };
+          icon = mkOption { type = types.str; };
+          category = mkOption {
+            type = types.enum [
+              "stop"
+              "session"
+              "learn"
+              "view"
+              "tools"
+              "edit"
+              "play"
+              "other"
+            ];
+          };
+        };
+      };
     in
     {
       options.ojuny = {
         primaryUser = mkOption {
           type = types.str;
           default = "parent";
-          description = "Primary parent account.";
+          description = "Primary parent, admin and management account.";
         };
 
         childUser = mkOption {
           type = types.str;
           default = "child";
           description = "Child account without wheel access and with passwordless login.";
+        };
+
+        childAutoLogin = mkOption {
+          type = types.bool;
+          default = true;
+          description = "Log the child account in automatically.";
+        };
+
+        management.repositoryUrl = mkOption {
+          type = types.str;
+          default = "";
+          description = "Git URL of the fork for nix-connect registration and remote settings.";
         };
 
         repoPath = mkOption {
@@ -59,32 +91,13 @@
         };
 
         kernel = mkOption {
-          type = types.enum [ "lts" "latest" "zen" ];
+          type = types.enum [ "lts" "latest" "facter" ];
           default = "lts";
         };
 
         time.auto = mkOption {
           type = types.bool;
           default = false;
-        };
-
-        audio = {
-          enable = mkOption {
-            type = types.bool;
-            default = true;
-          };
-          sampleRate = mkOption {
-            type = types.int;
-            default = 48000;
-          };
-          quantum = mkOption {
-            type = types.int;
-            default = 1024;
-          };
-          jack = mkOption {
-            type = types.bool;
-            default = false;
-          };
         };
 
         power.lidPolicy = mkOption {
@@ -102,6 +115,12 @@
           default = "auto";
         };
 
+        systemHost = mkOption {
+          type = types.str;
+          default = "ojuny";
+          description = "nixosConfigurations host attribute for generated commands and auto update.";
+        };
+
         autoupdate = {
           enable = mkOption {
             type = types.bool;
@@ -113,22 +132,11 @@
           };
           branch = mkOption {
             type = types.str;
-            default = "main";
+            default = "";
           };
         };
 
         obunny = {
-          input = {
-            layout = mkOption {
-              type = types.str;
-              default = "us";
-            };
-            variant = mkOption {
-              type = types.str;
-              default = "";
-            };
-          };
-
           screensaver = {
             enable = mkOption {
               type = types.bool;
@@ -140,12 +148,24 @@
             };
           };
 
-          drawer.apps = {
-            browser = mkOption { type = types.bool; default = true; };
-            office = mkOption { type = types.bool; default = true; };
-            media = mkOption { type = types.bool; default = true; };
-            art = mkOption { type = types.bool; default = false; };
-            reference = mkOption { type = types.bool; default = false; };
+          drawer = {
+            hidden = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              description = "Application ids hidden from the Obunny drawer.";
+            };
+            apps = {
+              browser = mkOption { type = types.bool; default = true; };
+              media = mkOption { type = types.bool; default = true; };
+              art = mkOption { type = types.bool; default = false; };
+              reference = mkOption { type = types.bool; default = false; };
+            };
+          };
+
+          appEntries = mkOption {
+            type = types.attrsOf appEntryModule;
+            default = { };
+            description = "Keyed allowlist of applications installed and shown in the Obunny drawer.";
           };
 
           adminDesktop = {
@@ -185,9 +205,30 @@
               default = false;
             };
             apps = mkOption {
-              type = types.listOf types.str;
-              default = [ ];
-              description = "Declarative Flatpak application refs.";
+              type = types.attrsOf (
+                types.submodule {
+                  options = {
+                    enable = mkOption { type = types.bool; default = true; };
+                    name = mkOption { type = types.str; };
+                    icon = mkOption { type = types.str; default = "application-x-executable"; };
+                    category = mkOption {
+                      type = types.enum [
+                        "stop"
+                        "session"
+                        "learn"
+                        "view"
+                        "tools"
+                        "edit"
+                        "play"
+                        "other"
+                      ];
+                      default = "other";
+                    };
+                  };
+                }
+              );
+              default = { };
+              description = "Declarative Flatpak applications keyed by full application id.";
             };
           };
 

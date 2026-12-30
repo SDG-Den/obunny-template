@@ -18,13 +18,16 @@
         # @option widget = "switch"; label = "Device management"; group = "nix-connect"; description = "Discover and manage devices on the LAN.";
         services.nix-connect.enable = true;
 
-        # @option widget = "switch"; label = "Device management GUI"; group = "nix-connect"; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true;
+        # @option widget = "text"; label = "Repository URL"; group = "nix-connect"; advanced = true; description = "Git URL of your fork for nix-connect registration and remote settings. Leave empty to register the installed flake path.";
+        ojuny.management.repositoryUrl = "";
+
+        # @option widget = "switch"; label = "Device management GUI"; group = "nix-connect"; advanced = true; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true;
         services.nix-connect.gui.enable = false;
 
-        # @option widget = "spin"; label = "Information port"; group = "nix-connect"; min = 1; max = 65535; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true;
+        # @option widget = "spin"; label = "Information port"; group = "nix-connect"; advanced = true; min = 1; max = 65535; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true;
         services.nix-connect.infoPort = 5060;
 
-        # @option widget = "spin"; label = "Control port"; group = "nix-connect"; min = 1; max = 65535; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true;
+        # @option widget = "spin"; label = "Control port"; group = "nix-connect"; advanced = true; min = 1; max = 65535; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true;
         services.nix-connect.controlPort = 5061;
 
         # @option widget = "switch"; label = "Open firewall"; group = "nix-connect"; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true;
@@ -36,19 +39,13 @@
         # @option widget = "switch"; label = "Web settings GUI"; group = "nix-web-gui"; description = "Serve nix-web-gui for the parent. Disabled by default.";
         services.nix-web-gui.enable = false;
 
-        # @option widget = "text"; label = "Listen address"; group = "nix-web-gui"; visibleWhen.path = "services.nix-web-gui.enable"; visibleWhen.equals = true;
-        services.nix-web-gui.listenAddress = "127.0.0.1";
-
         # @option widget = "spin"; label = "Port"; group = "nix-web-gui"; min = 1; max = 65535; visibleWhen.path = "services.nix-web-gui.enable"; visibleWhen.equals = true;
         services.nix-web-gui.port = 8787;
 
-        # @option widget = "switch"; label = "Open firewall"; group = "nix-web-gui"; visibleWhen.path = "services.nix-web-gui.enable"; visibleWhen.equals = true;
-        services.nix-web-gui.openFirewall = false;
-
-        # @option widget = "switch"; label = "Allow remote access"; group = "nix-web-gui"; visibleWhen.path = "services.nix-web-gui.enable"; visibleWhen.equals = true;
+        # @option widget = "switch"; label = "Allow access from other devices"; group = "nix-web-gui"; visibleWhen.path = "services.nix-web-gui.enable"; visibleWhen.equals = true; description = "Bind all interfaces and open the firewall port.";
         services.nix-web-gui.allowRemote = false;
 
-        # @option widget = "list"; label = "Allowed groups"; group = "nix-web-gui"; visibleWhen.path = "services.nix-web-gui.enable"; visibleWhen.equals = true;
+        # @option widget = "list"; label = "Allowed groups"; group = "nix-web-gui"; visibleWhen.path = "services.nix-web-gui.allowRemote"; visibleWhen.equals = true;
         services.nix-web-gui.allowedGroups = [ "wheel" ];
       };
     };

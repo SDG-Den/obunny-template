@@ -10,17 +10,16 @@
 { self, inputs, ... }:
 {
   flake.modules.nixos.desktop-input =
-    { config, ... }:
+    { ... }:
     {
+      imports = [ self.modules.nixos.desktop-input-backend ];
+
       config = {
-        # @option widget = "text"; label = "Keyboard layout"; group = "Keyboard"; description = "XKB layout used by the desktop session.";
-        ojuny.obunny.input.layout = "us";
+        # @option widget = "dropdown"; label = "Keyboard layout"; group = "Keyboard"; choices = [ "us" "uk" "de" "fr" "es" "nl" "latam" "dvorak" ];
+        services.xserver.xkb.layout = "us";
 
-        # @option widget = "text"; label = "Keyboard variant"; group = "Keyboard"; description = "Optional XKB variant.";
-        ojuny.obunny.input.variant = "";
-
-        services.xserver.xkb.layout = config.ojuny.obunny.input.layout;
-        services.xserver.xkb.variant = config.ojuny.obunny.input.variant;
+        # @option widget = "text"; label = "Keyboard variant"; group = "Keyboard"; advanced = true;
+        services.xserver.xkb.variant = "";
       };
     };
 }

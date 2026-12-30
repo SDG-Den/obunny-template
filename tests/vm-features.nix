@@ -52,7 +52,7 @@ pkgs.testers.nixosTest {
     machine.succeed("getent group wheel >/dev/null")
     machine.succeed("systemctl cat obunny-flatpak-install | grep -q obunny-flatpak-install")
     machine.succeed("test -f /run/current-system/sw/share/applications/obunny-terminal.desktop")
-    machine.succeed("systemctl cat obunny-autoupdate | grep -q obunny-autoupdate")
+    machine.succeed("systemctl cat nixos-upgrade | grep -q obunny-autoupdate-fetch")
     machine.succeed("systemctl cat obunny-screensaver | grep -q obunny-screensaver-idle")
   '';
 }

@@ -52,6 +52,9 @@
         ojuny.primaryUser = "parent";
         ojuny.childUser = "child";
 
+        # @option widget = "switch"; label = "Log the child in automatically"; group = "Login"; description = "Log the child account in automatically. Turning this off leaves the passwordless child account selectable at the greeter.";
+        ojuny.childAutoLogin = true;
+
         home-manager.users = {
           parent = {
             home.stateVersion = "26.11";

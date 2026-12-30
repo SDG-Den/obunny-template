@@ -1,38 +1,50 @@
-{ self, ... }:
+{ self, inputs, ... }:
 {
   flake.modules.nixos.applications-flatpak-backend =
     { config, lib, pkgs, ... }:
     let
       cfg = config.ojuny.obunny.flatpak;
-      installRefs = pkgs.writeShellApplication {
-        name = "obunny-flatpak-install";
-        runtimeInputs = [
-          pkgs.coreutils
-          pkgs.flatpak
-          pkgs.gnugrep
-        ];
-        text = ''
-          set -eu
-          flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
-          ${pkgs.lib.concatMapStringsSep "\n" (ref: "flatpak install --system -y flathub ${pkgs.lib.escapeShellArg ref} || true") cfg.apps}
-        '';
-      };
+      enabled = lib.filterAttrs (_: app: app.enable) cfg.apps;
+
+      mkEntry = id: app:
+        let
+          desktopItem = pkgs.makeDesktopItem {
+            name = id;
+            exec = "${pkgs.flatpak}/bin/flatpak run --system ${id}";
+            icon = app.icon;
+            categories = [ "Utility" ];
+            terminal = false;
+            type = "Application";
+          };
+        in
+        {
+          package = desktopItem;
+          desktop = "${id}.desktop";
+          icon = app.icon;
+          category = app.category;
+        };
     in
     {
-      config = lib.mkIf cfg.enable {
-        environment.systemPackages = [ pkgs.flatpak ];
+      imports = [ inputs.nix-flatpak.nixosModules.nix-flatpak ];
 
-        systemd.services.obunny-flatpak-install = {
-          description = "Install declarative Obunny Flatpak references";
-          wantedBy = [ "multi-user.target" ];
-          after = [ "network-online.target" ];
-          wants = [ "network-online.target" ];
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            ExecStart = "${installRefs}/bin/obunny-flatpak-install";
-          };
+      config = lib.mkIf cfg.enable {
+        services.flatpak.enable = true;
+        xdg.portal.enable = true;
+        services.flatpak.packages = lib.mapAttrsToList (
+          id: _: {
+            appId = id;
+            origin = "flathub";
+          }
+        ) enabled;
+        services.flatpak.uninstallUnmanaged = true;
+        services.flatpak.update.auto = {
+          enable = true;
+          onCalendar = "weekly";
         };
+
+        ojuny.obunny.appEntries = lib.mapAttrs' (
+          id: app: lib.nameValuePair "flatpak-${id}" (mkEntry id app)
+        ) enabled;
       };
     };
 }

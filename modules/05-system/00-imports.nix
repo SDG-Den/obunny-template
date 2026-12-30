@@ -9,6 +9,7 @@
       self.modules.nixos.system-hardware-profile
       self.modules.nixos.system-hardware-quirks
       self.modules.nixos.users-user-editor
+      self.modules.nixos.users-backend
 
       self.modules.nixos.system-configuration
       self.modules.nixos.system-hardware

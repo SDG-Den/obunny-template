@@ -84,7 +84,7 @@
         host = self.nixosConfigurations.ojuny.config;
         required = [
           "ojuny-timelock"
-          "obunny-autoupdate"
+          "nixos-upgrade"
         ];
         missing = builtins.filter (name: !(host.systemd.services ? ${name})) required;
       in
