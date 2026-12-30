@@ -25,8 +25,8 @@
         # @option widget = "switch"; label = "GNOME basic apps"; group = "Applications"; description = "Add Nautilus, GNOME Text Editor, Calculator, Evince, Eye of GNOME, Totem and GNOME Music.";
         desktop.obunny.gnomeApps.enable = true;
 
-        # @option widget = "switch"; label = "Browser"; group = "Applications";
-        ojuny.obunny.drawer.apps.browser = true;
+        # @option widget = "switch"; label = "Browser"; group = "Applications"; description = "Show the browser in the drawer. Disabled by default.";
+        ojuny.obunny.drawer.apps.browser = false;
 
         # @option widget = "switch"; label = "Media player"; group = "Applications";
         ojuny.obunny.drawer.apps.media = true;

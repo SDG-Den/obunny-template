@@ -1,9 +1,11 @@
 # Browser policy
 
-The Browser page selects Firefox ESR or Chromium and owns one shared allow and
-deny policy. Both lists accept URLs, IPs and wildcard patterns. The policy is
-compiled once in `packages/browser-policy.nix` and applied to both engines and
-to generated web apps.
+The Browser page selects Chromium by default or hardened Firefox ESR and owns
+one shared allow and deny policy. Both lists accept URLs, IPs and wildcard
+patterns. The policy is compiled once in `packages/browser-policy.nix` and
+applied to the child browser and to generated web apps. The parent account
+additionally has regular Firefox in its user profile, which is not governed by
+the shared child URL policy.
 
 ## Policy modes
 

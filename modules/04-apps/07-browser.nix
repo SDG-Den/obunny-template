@@ -18,8 +18,8 @@
         # @option widget = "switch"; label = "Browser"; group = "Browser"; description = "Install the child-safe browser tools and shared web policy.";
         ojuny.obunny.browser.enable = true;
 
-        # @option widget = "dropdown"; label = "Default browser"; group = "Browser"; choices = [ "firefox" "chromium" ]; description = "Firefox means hardened Firefox ESR. Chromium serves the browser role and all web apps.";
-        ojuny.obunny.browser.default = "firefox";
+        # @option widget = "dropdown"; label = "Default browser"; group = "Browser"; choices = [ "firefox" "chromium" ]; description = "Chromium is the default and serves the child browser role and all web apps. Firefox means hardened Firefox ESR.";
+        ojuny.obunny.browser.default = "chromium";
 
         # @option widget = "switch"; label = "DNS ad and family filter"; group = "DNS filter"; description = "Run local Blocky DNS filtering on loopback and use it as the system resolver.";
         ojuny.obunny.browser.dnsFilter = true;

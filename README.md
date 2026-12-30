@@ -27,11 +27,13 @@ $ nix run .#check -- --system
 
 ## Configuration
 
-Every settings page is a `@menu` module under `modules/`. The template does not
-install `nix-settings-gui` by default. `nix-connect` is enabled by default for
-LAN device management and remote settings. `nix-web-gui` is optional and
-disabled by default. The Admin desktop page can install `nix-settings-gui` and
-add an XFCE session restricted to the `wheel` group.
+Every settings page is a `@menu` module under `modules/`. The template installs
+`nix-settings-gui` by default for the parent account. `nix-connect` is enabled
+by default for LAN device management and remote settings. `nix-web-gui` is
+optional and disabled by default. The parent account also gets
+`xfce4-terminal` and an unrestricted Firefox browser in its user profile. The
+Admin desktop page adds an optional XFCE session restricted to the `wheel`
+group; it is disabled by default.
 
 ## Pages
 
@@ -45,8 +47,9 @@ add an XFCE session restricted to the `wheel` group.
 
 ## Limits
 
-- The Obunny session has no host terminal; the terminal page provides a
-  distrobox sandbox.
+- The child Obunny session has no host terminal; the terminal page provides a
+  distrobox sandbox. The parent account has `xfce4-terminal` in its user
+  profile regardless of session.
 - Flatpak is declarative and is not exposed as a management interface in the
   session.
 - Timelock notifications never hard-close applications.

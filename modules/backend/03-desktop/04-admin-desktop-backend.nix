@@ -29,13 +29,18 @@
           reloadCommand = "";
         };
 
-        environment.systemPackages = lib.optional cfg.nixSettingsGui pkgs.xfce4-terminal;
+        users.users.${primary} = {
+          packages = [
+            pkgs.xfce4-terminal
+            pkgs.firefox
+          ]
+          ++ lib.optional config.services.nix-settings-gui.enable config.services.nix-settings-gui.package;
+          extraGroups = lib.optional (cfg.enable && cfg.group != "wheel") cfg.group;
+        };
 
         users.groups = lib.optionalAttrs (cfg.enable && cfg.group != "wheel") {
           ${cfg.group} = { };
         };
-        users.users.${primary}.extraGroups =
-          lib.optional (cfg.enable && cfg.group != "wheel") cfg.group;
 
         services.xserver.enable = lib.mkIf cfg.enable true;
         services.xserver.desktopManager.xfce.enable = lib.mkIf cfg.enable true;

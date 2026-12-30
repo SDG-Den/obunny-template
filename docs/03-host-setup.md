@@ -15,7 +15,8 @@ are found by their flake module names, not by a fixed path:
 account with a locked host shell and passwordless login. `create-new-system`
 writes the hostname, host registration and imports. `seed-home` writes
 `<home>/.config/nix-settings-gui/config.json` with `flake_path` and
-`rebuild_command`; the template does not install the settings GUI by default.
+`rebuild_command`; the template installs the settings GUI by default for the
+parent account.
 
 The setup app lists branches with `git ls-remote --heads`, accepts `--branch`
 or `OJUNY_BRANCH`, validates the branch name with `git check-ref-format`, and

@@ -13,6 +13,5 @@ never copies the desktop layer. The parent is the primary `wheel` account. The
 child account is not in `wheel` and logs in without a password.
 
 `nix-connect` is enabled by default and self-registers the installed flake.
-`nix-web-gui` is optional and disabled by default. `nix-settings-gui` is not
-part of the default installation; the Admin desktop page installs it
-optionally.
+`nix-web-gui` is optional and disabled by default. `nix-settings-gui` is part of
+the default installation for the parent account.

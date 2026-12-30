@@ -14,5 +14,5 @@ from the parent device.
 `nix-web-gui` is disabled by default. Loopback is the default binding. The
 parent-facing switch for remote access derives the listen address and firewall
 port and requires the `wheel` allowed group. The installed flake path is passed
-as the default flake path. The template does not install `nix-settings-gui` by
-default; the Admin desktop page owns that optional installation.
+as the default flake path. The template installs `nix-settings-gui` by default
+for the parent account; the Admin desktop page owns that switch.

@@ -159,7 +159,7 @@
               description = "Application ids hidden from the Obunny drawer.";
             };
             apps = {
-              browser = mkOption { type = types.bool; default = true; };
+              browser = mkOption { type = types.bool; default = false; };
               media = mkOption { type = types.bool; default = true; };
               art = mkOption { type = types.bool; default = false; };
               reference = mkOption { type = types.bool; default = false; };
@@ -183,7 +183,7 @@
             };
             nixSettingsGui = mkOption {
               type = types.bool;
-              default = false;
+              default = true;
             };
           };
 
@@ -277,7 +277,7 @@
             };
             default = mkOption {
               type = types.enum [ "firefox" "chromium" ];
-              default = "firefox";
+              default = "chromium";
             };
             allow = mkOption {
               type = types.listOf types.str;

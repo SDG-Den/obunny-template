@@ -22,7 +22,6 @@ pkgs.testers.nixosTest {
         services.nix-connect.enable = lib.mkForce false;
         services.nix-web-gui.enable = lib.mkForce false;
         services.nix-settings-gui.enable = lib.mkForce false;
-        ojuny.obunny.adminDesktop.enable = true;
         ojuny.obunny.terminal.enable = true;
         ojuny.obunny.flatpak.enable = true;
         ojuny.obunny.browser.allow = [ ];
@@ -41,7 +40,10 @@ pkgs.testers.nixosTest {
     machine.succeed("test -f /etc/ojuny/flake-path")
     machine.succeed("systemctl cat ojuny-timelock | grep -q obunny-timelock")
     machine.succeed("test -f /etc/chromium/policies/managed/extra.json")
-    machine.succeed("test -f /etc/firefox/policies/policies.json")
+    machine.succeed("test ! -e /etc/firefox/policies/policies.json")
+    machine.succeed("test -f /etc/profiles/per-user/parent/share/applications/xfce4-terminal.desktop")
+    machine.succeed("test -f /etc/profiles/per-user/parent/share/applications/firefox.desktop")
+    machine.succeed("test ! -e /etc/profiles/per-user/child/share/applications/firefox.desktop")
     machine.succeed("test -f /etc/blocky/config.yml")
     machine.succeed("getent group wheel >/dev/null")
     machine.succeed("test -f /run/current-system/sw/share/applications/obunny-terminal.desktop")

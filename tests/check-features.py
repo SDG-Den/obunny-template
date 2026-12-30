@@ -89,11 +89,21 @@ def check(root):
     if "distrobox" in terminal:
         errors.append("terminal sandbox still uses distrobox")
 
+    drawer = read(root, "modules/03-desktop/03-appdrawer.nix")
+    if "ojuny.obunny.drawer.apps.browser = false;" not in drawer:
+        errors.append("browser is not hidden from the drawer by default")
     admin = read(root, "modules/backend/03-desktop/04-admin-desktop-backend.nix")
+    admin_page = read(root, "modules/03-desktop/04-admin-desktop.nix")
+    if "ojuny.obunny.adminDesktop.enable = false;" not in admin_page:
+        errors.append("admin desktop XFCE session is not disabled by default")
     if "xfce-admin" not in admin or "obunny-xfce-admin-session" in admin:
         errors.append("admin session still uses the custom wrapper")
     if "services.xserver.desktopManager.session" not in admin:
         errors.append("admin session is not a NixOS desktop manager session")
+    if "pkgs.xfce4-terminal" not in admin or "pkgs.firefox" not in admin:
+        errors.append("parent account lacks terminal or unrestricted browser")
+    if "users.users.${primary}" not in admin or "packages = [" not in admin:
+        errors.append("parent tools are not restricted to the parent account")
     if "allowNullPassword" not in read(root, "modules/backend/02-core/06-lock-backend.nix"):
         errors.append("passwordless gtklock unlock is not enabled")
 

@@ -62,8 +62,20 @@
             message = "nix-web-gui must be disabled by default";
           }
           {
-            check = !host.services.nix-settings-gui.enable;
-            message = "nix-settings-gui must be disabled by default";
+            check = host.services.nix-settings-gui.enable;
+            message = "nix-settings-gui must be enabled by default for the parent account";
+          }
+          {
+            check = !host.ojuny.obunny.adminDesktop.enable;
+            message = "admin desktop XFCE session must be disabled by default";
+          }
+          {
+            check = host.ojuny.obunny.browser.default == "chromium";
+            message = "chromium must be the default child browser";
+          }
+          {
+            check = !host.ojuny.obunny.drawer.apps.browser;
+            message = "browser must be hidden from the drawer by default";
           }
           {
             check = host.ojuny.obunny.educational.bundles.age6to8.enable || host.ojuny.obunny.educational.bundles.age9to11.enable || host.ojuny.obunny.educational.bundles.age12to14.enable;
