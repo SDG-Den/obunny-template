@@ -203,8 +203,8 @@
           }
         );
 
-        programs.chromium.enable = chromiumNeeded;
-        programs.chromium.extraOpts = lib.mkIf chromiumNeeded (chromiumHardening // compiled.chromium);
+        programs.chromium.enable = lib.mkDefault chromiumNeeded;
+        programs.chromium.extraOpts = lib.mkIf cfg.enable (chromiumHardening // compiled.chromium);
 
         environment.systemPackages = lib.optional (cfg.enable && cfg.default == "chromium") pkgs.chromium;
 

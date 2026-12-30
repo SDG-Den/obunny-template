@@ -4,6 +4,8 @@
     { config, lib, pkgs, ... }:
     let
       cfg = config.ojuny.obunny;
+      child = config.ojuny.childUser;
+      childHome = "/home/${child}";
       enabled = lib.filterAttrs (_: app: app.enable) cfg.webapps;
 
       entries = lib.mapAttrs' (
@@ -13,7 +15,7 @@
           desktopItem = pkgs.makeDesktopItem {
             name = app.name;
             desktopName = app.name;
-            exec = "${pkgs.chromium}/bin/chromium --app=${app.url} --user-data-dir=$HOME/.config/chromium-webapps/${app.name} --no-default-browser-check --disable-features=GlobalShortcutsPortal";
+            exec = "${pkgs.chromium}/bin/chromium --app=${app.url} \"--user-data-dir=${childHome}/.config/chromium-webapps/${app.name}\" --no-default-browser-check --disable-features=GlobalShortcutsPortal";
             icon = icon;
             categories = [ "Network" "WebBrowser" ];
             terminal = false;

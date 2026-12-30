@@ -261,7 +261,7 @@
             type = types.attrsOf webappModule;
             default = {
               youtube = {
-                enable = true;
+                enable = false;
                 name = "YouTube";
                 url = "https://www.youtube.com";
                 icon = null;

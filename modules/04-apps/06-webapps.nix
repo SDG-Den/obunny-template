@@ -22,7 +22,7 @@
         ojuny.obunny.webapps = {
           /* @table-item label = "YouTube"; */
           youtube = {
-            enable = true;
+            enable = false;
             name = "YouTube";
             url = "https://www.youtube.com";
             icon = null;
