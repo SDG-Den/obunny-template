@@ -16,6 +16,20 @@
         primaryUser = primary;
         remote = cfg.remote;
         branch = cfg.branch;
+        plymouth = config.boot.plymouth.package;
+      };
+
+      plymouthStatus = pkgs.writeShellApplication {
+        name = "obunny-autoupdate-status";
+        runtimeInputs = [
+          pkgs.coreutils
+          config.boot.plymouth.package
+        ];
+        text = ''
+          if [ -e /run/plymouth/pid ]; then
+            plymouth update --status="obunny:$1:$2" >/dev/null 2>&1 || true
+          fi
+        '';
       };
     in
     {
@@ -54,7 +68,13 @@
             RequiresMountsFor = lib.escapeShellArg repoPath;
             ConditionPathIsDirectory = repoPath;
           };
-          serviceConfig.ExecCondition = "${helper}/bin/obunny-autoupdate-fetch";
+          serviceConfig = {
+            ExecCondition = "${helper}/bin/obunny-autoupdate-fetch";
+          }
+          // lib.optionalAttrs config.boot.plymouth.enable {
+            ExecStartPre = "${plymouthStatus}/bin/obunny-autoupdate-status 35 'Building update'";
+            ExecStartPost = "${plymouthStatus}/bin/obunny-autoupdate-status 95 'Finishing update'";
+          };
         };
       };
     };

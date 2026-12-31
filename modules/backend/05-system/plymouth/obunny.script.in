@@ -1,0 +1,273 @@
+Window.SetBackgroundTopColor(@bgR@ / 255.0, @bgG@ / 255.0, @bgB@ / 255.0);
+Window.SetBackgroundBottomColor(@bgR@ / 255.0, @bgG@ / 255.0, @bgB@ / 255.0);
+
+card_image = Image("card.png");
+card_sprite = Sprite(card_image);
+card_sprite.SetZ(0);
+
+logo_image = Image("logo.png");
+logo_sprite = Sprite(logo_image);
+logo_sprite.SetZ(10);
+
+track_image = Image("progress-track.png");
+track_sprite = Sprite(track_image);
+track_sprite.SetZ(30);
+
+fill_full_image = Image("progress-fill.png");
+fill_image = fill_full_image;
+fill_sprite = Sprite();
+fill_sprite.SetZ(31);
+fill_sprite.SetOpacity(0);
+
+prompt_field_image = Image("prompt-field.png");
+prompt_field_sprite = Sprite(prompt_field_image);
+prompt_field_sprite.SetZ(40);
+prompt_field_sprite.SetOpacity(0);
+
+status_sprite = Sprite();
+status_sprite.SetZ(20);
+percent_sprite = Sprite();
+percent_sprite.SetZ(20);
+prompt_sprite = Sprite();
+prompt_sprite.SetZ(50);
+prompt_sprite.SetOpacity(0);
+entry_sprite = Sprite();
+entry_sprite.SetZ(51);
+entry_sprite.SetOpacity(0);
+
+current_progress = 0.0;
+auto_mode = 0;
+creeping = 0;
+prompt_mode = 0;
+base_status = "Starting Obunny";
+
+fun make_text(text, factor) {
+  ink_r = @inkR@ / 255.0;
+  ink_g = @inkG@ / 255.0;
+  ink_b = @inkB@ / 255.0;
+  image = Image.Text(text, ink_r, ink_g, ink_b);
+  if (factor != 1.0) {
+    image = image.Scale(Math.Int(image.GetWidth() * factor), Math.Int(image.GetHeight() * factor));
+  }
+  return image;
+}
+
+status_image = make_text(base_status, 1.5);
+status_sprite.SetImage(status_image);
+
+percent_image = make_text("0%", 1.2);
+percent_sprite.SetImage(percent_image);
+percent_sprite.SetOpacity(0);
+
+prompt_image = make_text(" ", 1.5);
+prompt_sprite.SetImage(prompt_image);
+entry_image = make_text(" ", 1.5);
+entry_sprite.SetImage(entry_image);
+
+fun layout() {
+  win_w = Window.GetWidth();
+  win_h = Window.GetHeight();
+  card_w = card_image.GetWidth();
+  card_h = card_image.GetHeight();
+  card_x = (win_w - card_w) / 2;
+  card_y = (win_h - card_h) / 2;
+
+  card_sprite.SetX(card_x);
+  card_sprite.SetY(card_y);
+
+  logo_sprite.SetX(card_x + (card_w - logo_image.GetWidth()) / 2);
+  logo_sprite.SetY(card_y + 54);
+
+  track_x = card_x + (card_w - track_image.GetWidth()) / 2;
+  track_y = card_y + 276;
+  track_sprite.SetX(track_x);
+  track_sprite.SetY(track_y);
+
+  fill_sprite.SetX(track_x + 10);
+  fill_sprite.SetY(track_y + 8);
+
+  status_sprite.SetX(card_x + (card_w - status_image.GetWidth()) / 2);
+  status_sprite.SetY(card_y + 212);
+
+  percent_sprite.SetX(card_x + (card_w - percent_image.GetWidth()) / 2);
+  percent_sprite.SetY(track_y + 42);
+
+  field_x = card_x + (card_w - prompt_field_image.GetWidth()) / 2;
+  field_y = card_y + 224;
+  prompt_field_sprite.SetX(field_x);
+  prompt_field_sprite.SetY(field_y);
+
+  prompt_sprite.SetX(card_x + (card_w - prompt_image.GetWidth()) / 2);
+  prompt_sprite.SetY(card_y + 176);
+
+  entry_sprite.SetX(field_x + (prompt_field_image.GetWidth() - entry_image.GetWidth()) / 2);
+  entry_sprite.SetY(field_y + (prompt_field_image.GetHeight() - entry_image.GetHeight()) / 2);
+}
+
+fun update_bar() {
+  inner_w = track_image.GetWidth() - 20;
+  fill_w = Math.Int(inner_w * current_progress);
+  if (fill_w < 1) {
+    fill_sprite.SetOpacity(0);
+  } else {
+    fill_image = fill_full_image.Scale(fill_w, fill_full_image.GetHeight());
+    fill_sprite.SetImage(fill_image);
+    fill_sprite.SetOpacity(1);
+  }
+  percent_text = "" + Math.Int(current_progress * 100) + "%";
+  percent_image = make_text(percent_text, 1.2);
+  percent_sprite.SetImage(percent_image);
+}
+
+fun set_progress(progress) {
+  if (progress < 0.0) {
+    progress = 0.0;
+  }
+  if (progress > 1.0) {
+    progress = 1.0;
+  }
+  current_progress = progress;
+  update_bar();
+}
+
+fun draw_status() {
+  status_image = make_text(base_status, 1.5);
+  status_sprite.SetImage(status_image);
+}
+
+fun show_normal() {
+  prompt_mode = 0;
+  prompt_field_sprite.SetOpacity(0);
+  prompt_sprite.SetOpacity(0);
+  entry_sprite.SetOpacity(0);
+  track_sprite.SetOpacity(1);
+  status_sprite.SetOpacity(1);
+  percent_sprite.SetOpacity(1);
+  update_bar();
+}
+
+fun hide_normal() {
+  prompt_field_sprite.SetOpacity(0);
+  prompt_sprite.SetOpacity(0);
+  entry_sprite.SetOpacity(0);
+  track_sprite.SetOpacity(0);
+  status_sprite.SetOpacity(0);
+  percent_sprite.SetOpacity(0);
+  fill_sprite.SetOpacity(0);
+}
+
+fun show_prompt(prompt, entry) {
+  shown_entry = entry;
+  if (shown_entry == "") {
+    shown_entry = " ";
+  }
+  prompt_image = make_text(prompt, 1.5);
+  prompt_sprite.SetImage(prompt_image);
+  entry_image = make_text(shown_entry, 1.5);
+  entry_sprite.SetImage(entry_image);
+  prompt_field_sprite.SetOpacity(1);
+  prompt_sprite.SetOpacity(1);
+  entry_sprite.SetOpacity(1);
+}
+
+fun display_normal() {
+  creeping = 0;
+  show_normal();
+}
+
+fun display_password(prompt, bullets) {
+  prompt_mode = 1;
+  creeping = 0;
+  hide_normal();
+  masked = "";
+  for (i = 0; i < bullets; i = i + 1) {
+    masked += "*";
+  }
+  show_prompt(prompt, masked);
+}
+
+fun display_question(prompt, entry) {
+  prompt_mode = 1;
+  creeping = 0;
+  hide_normal();
+  show_prompt(prompt, entry);
+}
+
+fun display_message(text) {
+  if (auto_mode == 0 && prompt_mode == 0 && text != "") {
+    base_status = text;
+    draw_status();
+  }
+}
+
+fun boot_progress(duration, progress) {
+  if (auto_mode == 0) {
+    set_progress(progress);
+  }
+}
+
+fun update_status(status) {
+  s = String(status);
+  if (s.CharAt(0) == "o" && s.CharAt(1) == "b" && s.CharAt(2) == "u" && s.CharAt(3) == "n" && s.CharAt(4) == "n" && s.CharAt(5) == "y" && s.CharAt(6) == ":") {
+    percent_text = "";
+    label_text = "";
+    in_label = 0;
+    for (i = 7; i < 96; i = i + 1) {
+      ch = s.CharAt(i);
+      if (ch != "") {
+        if (in_label == 1) {
+          label_text += ch;
+        } else {
+          if (ch == ":") {
+            in_label = 1;
+          } else {
+            percent_text += ch;
+          }
+        }
+      }
+    }
+    auto_mode = 1;
+    creeping = 0;
+    if (label_text != "") {
+      base_status = label_text;
+    }
+    if (label_text == "Building update") {
+      creeping = 1;
+    }
+    if (in_label == 1) {
+      set_progress(StringToInteger(percent_text) / 100.0);
+    }
+    draw_status();
+    if (prompt_mode == 0) {
+      show_normal();
+    }
+  } else {
+    auto_mode = 0;
+    creeping = 0;
+    if (status != "") {
+      base_status = status;
+      draw_status();
+    }
+    update_bar();
+  }
+}
+
+fun refresh() {
+  if (auto_mode == 1 && creeping == 1 && current_progress < 0.85) {
+    current_progress = current_progress + 0.0008;
+    update_bar();
+  }
+  layout();
+}
+
+Plymouth.SetRefreshFunction(refresh);
+Plymouth.SetBootProgressFunction(boot_progress);
+Plymouth.SetUpdateStatusFunction(update_status);
+Plymouth.SetDisplayNormalFunction(display_normal);
+Plymouth.SetDisplayPasswordFunction(display_password);
+Plymouth.SetDisplayQuestionFunction(display_question);
+Plymouth.SetDisplayMessageFunction(display_message);
+
+set_progress(0.0);
+layout();
+show_normal();

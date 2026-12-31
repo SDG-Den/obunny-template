@@ -12,8 +12,9 @@ the commit is unchanged or the fetch fails. The fetch is attempted up to eight
 times with five second delays so a boot where the Wi-Fi connection comes up
 after NetworkManager still updates. The installed flake directory is added to
 the system `safe.directory` list so the root `nix build` can read the
-parent-owned git repository. Exit 0 continues to the upstream
-`nixos-rebuild switch` command.
+parent-owned git repository. During an update the helper sends staged progress
+messages to Plymouth: checking, downloaded, building and finishing. Exit 0
+continues to the upstream `nixos-rebuild switch` command.
 Fetch failures and failed rebuilds do not stop the boot from reaching the
 display manager; a failed rebuild leaves the previous generation running.
 

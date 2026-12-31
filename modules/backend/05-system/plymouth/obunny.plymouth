@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Obunny
+Description=Obunny boot splash and passphrase prompt
+ModuleName=script
+
+[script]
+ImageDir=@themeDir@
+ScriptFile=@themeDir@/obunny.script

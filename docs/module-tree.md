@@ -89,6 +89,9 @@ differs from the generator output.
 - `modules/backend/05-system/lanzaboote-cleanup.sh`
 - `modules/backend/05-system/multiboot-cleanup.sh`
 - `modules/backend/05-system/multiboot.sh`
+- `modules/backend/05-system/plymouth/_theme.nix`
+- `modules/backend/05-system/plymouth/obunny.plymouth`
+- `modules/backend/05-system/plymouth/obunny.script.in`
 - `modules/backend/05-system/recovery-cleanup.sh`
 - `modules/backend/05-system/recovery-install.sh`
 
