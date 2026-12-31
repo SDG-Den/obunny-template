@@ -119,6 +119,8 @@ def check(root):
         errors.append("LAN cache is not enabled by default")
     if "services.nix-cache-discovery.receive-only = true;" not in nix_page:
         errors.append("LAN cache is not in download-only mode by default")
+    if "services.nix-cache-discovery.port = 5055;" not in nix_page:
+        errors.append("LAN cache port does not match the device mesh")
     regenerate = read(root, "scripts/regenerate-hardware.py")
     if "nixos-facter" not in regenerate or "def ensure_facter" not in regenerate:
         errors.append("regenerate-hardware does not generate the facter report")
