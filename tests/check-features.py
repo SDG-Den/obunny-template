@@ -128,6 +128,9 @@ def check(root):
     packages = read(root, "modules/flake/packages.nix")
     if "pkgs.sudo" not in packages:
         errors.append("regenerate-hardware wrapper lacks sudo")
+    autoupdate_backend = read(root, "modules/backend/05-system/10-autoupdate-backend.nix")
+    if "safe.directory = repoPath;" not in autoupdate_backend:
+        errors.append("auto-update does not mark the flake repository safe for root")
     admin = read(root, "modules/backend/03-desktop/04-admin-desktop-backend.nix")
     admin_page = read(root, "modules/03-desktop/04-admin-desktop.nix")
     if "ojuny.obunny.adminDesktop.enable = false;" not in admin_page:

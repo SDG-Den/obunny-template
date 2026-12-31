@@ -27,6 +27,9 @@
           }
         ];
 
+        programs.git.enable = lib.mkDefault true;
+        programs.git.config.safe.directory = repoPath;
+
         system.autoUpgrade = {
           enable = true;
           operation = "switch";
