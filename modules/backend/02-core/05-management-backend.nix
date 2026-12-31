@@ -32,6 +32,22 @@
         services.nix-web-gui.openFirewall = config.services.nix-web-gui.allowRemote;
         services.nix-web-gui.flakePath = repoPath;
         services.nix-web-gui.withOjunyWidgets = false;
+
+        ojuny.obunny.appEntries = lib.optionalAttrs (
+          config.services.nix-connect.enable && config.services.nix-connect.gui.enable
+        ) {
+          parent-nix-connect = {
+            package = config.services.nix-connect.guiPackage;
+            desktop = "org.ojuny.NixConnect.desktop";
+            icon = "network-wired";
+            category = "tools";
+            users = [ primary ];
+          };
+        };
+
+        ojuny.obunny.drawer.allow = lib.optional (
+          config.services.nix-connect.enable && config.services.nix-connect.gui.enable
+        ) "parent-nix-connect";
       };
     };
 }

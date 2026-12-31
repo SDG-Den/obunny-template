@@ -58,6 +58,20 @@
             message = "nix-connect is not enabled by default";
           }
           {
+            check = host.services.nix-connect.gui.enable;
+            message = "nix-connect GUI must be enabled by default for the parent account";
+          }
+          {
+            check = builtins.elem "parent-nix-connect" host.ojuny.obunny.drawer.allow;
+            message = "nix-connect GUI must be allowed in the drawer";
+          }
+          {
+            check = builtins.any (
+              app: app.desktop == "org.ojuny.NixConnect.desktop" && app.users == [ host.ojuny.primaryUser ]
+            ) host.desktop.obunny.apps;
+            message = "nix-connect GUI must be restricted to the parent account";
+          }
+          {
             check = !host.services.nix-web-gui.enable;
             message = "nix-web-gui must be disabled by default";
           }

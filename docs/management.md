@@ -9,7 +9,8 @@ child account is not a member of the nix-connect control group. The
 registration repository uses the configured repository URL when set, otherwise
 the local flake path. The parent can configure the repository URL on the
 Management page or through the generated configuration so remote settings work
-from the parent device.
+from the parent device. The nix-connect GUI is enabled by default and appears
+in the drawer only for the parent account.
 
 `nix-web-gui` is disabled by default. Loopback is the default binding. The
 parent-facing switch for remote access derives the listen address and firewall
