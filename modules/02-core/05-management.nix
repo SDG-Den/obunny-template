@@ -21,8 +21,8 @@
         # @option widget = "text"; label = "Repository URL"; group = "nix-connect"; advanced = true; description = "Git URL of your fork for nix-connect registration and remote settings. Leave empty to register the installed flake path.";
         ojuny.management.repositoryUrl = "";
 
-        # @option widget = "switch"; label = "Device management GUI"; group = "nix-connect"; advanced = true; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true;
-        services.nix-connect.gui.enable = false;
+        # @option widget = "switch"; label = "Device management GUI"; group = "nix-connect"; advanced = true; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Install the nix-connect GUI for the parent account. Enabled by default.";
+        services.nix-connect.gui.enable = true;
 
         # @option widget = "spin"; label = "Information port"; group = "nix-connect"; advanced = true; min = 1; max = 65535; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true;
         services.nix-connect.infoPort = 5060;

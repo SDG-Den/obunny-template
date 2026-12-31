@@ -146,6 +146,14 @@ def check(root):
         errors.append("parent drawer entries are not restricted to the parent account")
     if "allowNullPassword" not in read(root, "modules/backend/02-core/06-lock-backend.nix"):
         errors.append("passwordless gtklock unlock is not enabled")
+    management = read(root, "modules/02-core/05-management.nix")
+    management_backend = read(root, "modules/backend/02-core/05-management-backend.nix")
+    if "services.nix-connect.gui.enable = true;" not in management:
+        errors.append("nix-connect GUI is not enabled by default")
+    if "org.ojuny.NixConnect.desktop" not in management_backend or "parent-nix-connect" not in management_backend:
+        errors.append("nix-connect GUI parent drawer entry is missing")
+    if "users = [ primary ];" not in management_backend:
+        errors.append("nix-connect GUI entry is not restricted to the parent account")
 
     return errors
 
