@@ -108,6 +108,14 @@
             message = "the default styling font must be Nunito";
           }
           {
+            check = host.boot.plymouth.enable && host.boot.plymouth.theme == "obunny";
+            message = "the custom Obunny Plymouth theme must be the boot splash";
+          }
+          {
+            check = builtins.any (p: (p.pname or "") == "obunny-plymouth") host.boot.plymouth.themePackages;
+            message = "the Obunny Plymouth theme package is missing";
+          }
+          {
             check = !(builtins.any (app: app.desktop == "org.gnome.DiskUtility.desktop") host.desktop.obunny.apps);
             message = "Applications page apps must stay out of the drawer unless allowed";
           }

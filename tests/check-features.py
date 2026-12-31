@@ -149,6 +149,22 @@ def check(root):
         errors.append("parent drawer entries are not restricted to the parent account")
     if "allowNullPassword" not in read(root, "modules/backend/02-core/06-lock-backend.nix"):
         errors.append("passwordless gtklock unlock is not enabled")
+    plymouth = read(root, "modules/backend/05-system/07-plymouth-backend.nix")
+    plymouth_theme = root / "modules/backend/05-system/plymouth/_theme.nix"
+    plymouth_script = read(root, "modules/backend/05-system/plymouth/obunny.script.in")
+    if 'theme = lib.mkForce "obunny";' not in plymouth:
+        errors.append("custom Obunny Plymouth theme is not selected")
+    if "config.lib.stylix.colors" not in plymouth or "config.stylix.fonts.sansSerif.package" not in plymouth:
+        errors.append("Plymouth theme does not follow Stylix colors and font")
+    if not plymouth_theme.is_file():
+        errors.append("Obunny Plymouth theme derivation is missing")
+    if "SetBootProgressFunction" not in plymouth_script or "SetDisplayPasswordFunction" not in plymouth_script:
+        errors.append("Plymouth theme lacks boot progress or passphrase prompt")
+    auto_backend = read(root, "modules/backend/05-system/10-autoupdate-backend.nix")
+    if "obunny-autoupdate-status" not in auto_backend or "Building update" not in auto_backend:
+        errors.append("auto-update does not report build progress to Plymouth")
+    if "obunny:" not in read(root, "packages/autoupdate.nix"):
+        errors.append("auto-update fetch helper does not report progress to Plymouth")
     management = read(root, "modules/02-core/05-management.nix")
     management_backend = read(root, "modules/backend/02-core/05-management-backend.nix")
     if "services.nix-connect.gui.enable = true;" not in management:
