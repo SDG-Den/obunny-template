@@ -20,11 +20,17 @@
 
         # @option widget = "table-attrset"; label = "Web apps"; group = "Web apps"; columns = [ "enable" "name" "url" "icon" ]; columnTypes = [ "bool" "str" "str" "icon" ]; iconDir = "./icons";
         ojuny.obunny.webapps = {
-          /* @table-item label = "YouTube"; */
+          # @table-item label = "YouTube";
           youtube = {
-            enable = false;
+            enable = true;
             name = "YouTube";
             url = "https://www.youtube.com";
+            icon = null;
+          };
+          row = {
+            enable = true;
+            name = "jellyfin";
+            url = "http://jellyfin.homeserver.lan";
             icon = null;
           };
         };
@@ -32,7 +38,12 @@
     };
 
   flake.modules.homeManager.applications-webapps =
-    { config, osConfig, lib, ... }:
+    {
+      config,
+      osConfig,
+      lib,
+      ...
+    }:
     let
       cfg = osConfig.ojuny.obunny;
       enabled = lib.filterAttrs (_: app: app.enable) cfg.webapps;

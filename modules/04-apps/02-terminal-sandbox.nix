@@ -16,10 +16,10 @@
 
       config = {
         # @option widget = "switch"; label = "Terminal"; group = "Terminal sandbox"; description = "Provide a distrobox terminal instead of a host terminal.";
-        ojuny.obunny.terminal.enable = false;
+        ojuny.obunny.terminal.enable = true;
 
         # @option widget = "dropdown"; label = "Distribution"; group = "Terminal sandbox"; choices = [ "debian" "ubuntu" "fedora" "arch" ]; visibleWhen.path = "ojuny.obunny.terminal.enable"; visibleWhen.equals = true;
-        ojuny.obunny.terminal.distribution = "debian";
+        ojuny.obunny.terminal.distribution = "arch";
       };
     };
 }

@@ -26,16 +26,16 @@
         desktop.obunny.gnomeApps.enable = true;
 
         # @option widget = "switch"; label = "Browser"; group = "Applications"; description = "Show the browser in the drawer. Disabled by default.";
-        ojuny.obunny.drawer.apps.browser = false;
+        ojuny.obunny.drawer.apps.browser = true;
 
         # @option widget = "switch"; label = "Media player"; group = "Applications";
         ojuny.obunny.drawer.apps.media = true;
 
         # @option widget = "switch"; label = "Art tools"; group = "Applications";
-        ojuny.obunny.drawer.apps.art = false;
+        ojuny.obunny.drawer.apps.art = true;
 
         # @option widget = "switch"; label = "Reference tools"; group = "Applications";
-        ojuny.obunny.drawer.apps.reference = false;
+        ojuny.obunny.drawer.apps.reference = true;
 
         # @option widget = "list"; itemType = "string"; label = "Allowed applications"; group = "Applications"; itemLabel = "app id"; addLabel = "Allow app"; description = "Application ids allowed in the drawer in addition to apps enabled by their own toggles. Applications installed on the Applications page only appear when their id is added here.";
         ojuny.obunny.drawer.allow = [ ];

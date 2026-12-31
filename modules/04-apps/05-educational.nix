@@ -14,13 +14,13 @@
     {
       config = {
         # @option widget = "switch"; label = "Age 6 to 8 bundle"; group = "Bundles"; description = "GCompris, Tux Paint and SuperTux. Enabled apps are added to the drawer automatically.";
-        ojuny.obunny.educational.bundles.age6to8.enable = true;
+        ojuny.obunny.educational.bundles.age6to8.enable = false;
 
         # @option widget = "switch"; label = "Age 9 to 11 bundle"; group = "Bundles"; description = "GCompris, Tux Paint, Anki and Krita. Enabled apps are added to the drawer automatically.";
         ojuny.obunny.educational.bundles.age9to11.enable = false;
 
         # @option widget = "switch"; label = "Age 12 to 14 bundle"; group = "Bundles"; description = "Anki, Krita, Inkscape and GIMP. Enabled apps are added to the drawer automatically.";
-        ojuny.obunny.educational.bundles.age12to14.enable = false;
+        ojuny.obunny.educational.bundles.age12to14.enable = true;
       };
     };
 }

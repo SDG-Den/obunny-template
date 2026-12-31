@@ -16,7 +16,7 @@
 
       config = {
         # @option widget = "switch"; label = "Enable timelock"; group = "Limits";
-        ojuny.obunny.timelock.enable = true;
+        ojuny.obunny.timelock.enable = false;
 
         # @option widget = "spin"; label = "Daily screen time"; group = "Limits"; min = 15; max = 1440; step = 15; unit = "min";
         ojuny.obunny.timelock.dailyMinutes = 120;
