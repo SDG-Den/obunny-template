@@ -28,7 +28,7 @@
         ojuny.repoPath = "repos/nix-flake";
 
         # @option widget = "text"; label = "Hostname"; group = "Identity";
-        networking.hostName = "ojuny";
+        networking.hostName = "obunny-surface";
 
         # @option widget = "switch"; label = "Automatic time zone"; group = "Time and locale";
         ojuny.time.auto = false;
