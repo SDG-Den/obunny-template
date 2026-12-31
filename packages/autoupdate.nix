@@ -34,7 +34,23 @@ pkgs.writeShellApplication {
       log "invalid branch name"
       exit 1
     fi
-    if ! timeout 120 runuser -u "$user" -- env HOME="$home" USER="$user" GIT_TERMINAL_PROMPT=0 git -C "$repo" fetch --prune "$remote" "$branch" >/dev/null 2>&1; then
+    fetch_once() {
+      timeout 20 runuser -u "$user" -- env HOME="$home" USER="$user" GIT_TERMINAL_PROMPT=0 git -C "$repo" fetch --quiet --prune "$remote" "$branch"
+    }
+    fetched=0
+    attempt=1
+    while [ "$attempt" -le 8 ]; do
+      if fetch_once; then
+        fetched=1
+        break
+      fi
+      log "fetch attempt $attempt failed"
+      attempt=$((attempt + 1))
+      if [ "$attempt" -le 8 ]; then
+        sleep 5
+      fi
+    done
+    if [ "$fetched" -ne 1 ]; then
       log "fetch failed; skipping update"
       exit 1
     fi
