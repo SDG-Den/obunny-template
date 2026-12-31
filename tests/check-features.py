@@ -26,10 +26,16 @@ def check(root):
         errors.append("app catalog is missing")
     if "ojuny.obunny.appEntries" not in apps or "desktop.obunny.apps" not in apps:
         errors.append("app entry registry wiring is missing")
+    if "ojuny.obunny.drawer.allow" not in apps or "drawer.hidden" in apps:
+        errors.append("drawer is not filtered by an allow-list")
+    if "baseCatalog" not in apps or "gnome-disk-utility" not in apps:
+        errors.append("base application catalog entry is missing")
     if "mkForce" in apps:
         errors.append("app registry must merge normally, not use mkForce")
     if "drawer.apps.office" in apps or "drawer.apps.office" in options:
         errors.append("duplicate office drawer switch remains")
+    if "hidden = mkOption" in options or "allow = mkOption" not in options:
+        errors.append("drawer option is not an allow-list")
 
     browser = read(root, "packages/browser-policy.nix")
     for needle in ("URLAllowlist", "URLBlocklist", "WebsiteFilter", "Exceptions"):
@@ -92,6 +98,36 @@ def check(root):
     drawer = read(root, "modules/03-desktop/03-appdrawer.nix")
     if "ojuny.obunny.drawer.apps.browser = false;" not in drawer:
         errors.append("browser is not hidden from the drawer by default")
+    if "ojuny.obunny.drawer.allow = [ ];" not in drawer or "Hidden applications" in drawer:
+        errors.append("drawer page does not expose the allow-list")
+    apps_page = read(root, "modules/backend/00-apps.nix")
+    if "obunny-wifi.desktop" not in apps_page or "obunny-bluetooth.desktop" not in apps_page:
+        errors.append("wifi or bluetooth drawer entries are missing")
+    webapps_page = read(root, "modules/04-apps/06-webapps.nix")
+    flatpak_page = read(root, "modules/04-apps/04-flatpak.nix")
+    if "keyEditable" in webapps_page or "keyEditable" in flatpak_page:
+        errors.append("app table field names are still editable")
+    if '"appId"' not in flatpak_page or "appId = mkOption" not in options:
+        errors.append("flatpak app id is not its own editable field")
+    styling = read(root, "modules/03-desktop/01-styling.nix")
+    if "desktop.obunny.stylix.enable" in styling:
+        errors.append("separate Obunny theme switch remains")
+    if 'stylix.fonts.sansSerif.name = "Nunito";' not in styling or "pkgs.nunito" not in styling:
+        errors.append("styling font default is missing")
+    nix_page = read(root, "modules/02-core/04-nix.nix")
+    if "services.nix-cache-discovery.enable = true;" not in nix_page:
+        errors.append("LAN cache is not enabled by default")
+    if "services.nix-cache-discovery.receive-only = true;" not in nix_page:
+        errors.append("LAN cache is not in download-only mode by default")
+    regenerate = read(root, "scripts/regenerate-hardware.py")
+    if "nixos-facter" not in regenerate or "def ensure_facter" not in regenerate:
+        errors.append("regenerate-hardware does not generate the facter report")
+    generate_hw = read(root, "scripts/generate-hw.sh")
+    if "nixos-facter failed" not in generate_hw:
+        errors.append("generate-hw does not report facter failure")
+    packages = read(root, "modules/flake/packages.nix")
+    if "pkgs.sudo" not in packages:
+        errors.append("regenerate-hardware wrapper lacks sudo")
     admin = read(root, "modules/backend/03-desktop/04-admin-desktop-backend.nix")
     admin_page = read(root, "modules/03-desktop/04-admin-desktop.nix")
     if "ojuny.obunny.adminDesktop.enable = false;" not in admin_page:
@@ -104,6 +140,10 @@ def check(root):
         errors.append("parent account lacks terminal or unrestricted browser")
     if "users.users.${primary}" not in admin or "packages = [" not in admin:
         errors.append("parent tools are not restricted to the parent account")
+    if "obunny-parent-terminal.desktop" not in admin or "obunny-parent-settings.desktop" not in admin:
+        errors.append("parent drawer entries are missing")
+    if "users = [ primary ];" not in admin:
+        errors.append("parent drawer entries are not restricted to the parent account")
     if "allowNullPassword" not in read(root, "modules/backend/02-core/06-lock-backend.nix"):
         errors.append("passwordless gtklock unlock is not enabled")
 

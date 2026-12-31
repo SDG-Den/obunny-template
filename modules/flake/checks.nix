@@ -78,6 +78,26 @@
             message = "browser must be hidden from the drawer by default";
           }
           {
+            check = host.services.nix-cache-discovery.enable;
+            message = "LAN cache must be enabled by default";
+          }
+          {
+            check = host.services.nix-cache-discovery.receive-only;
+            message = "LAN cache must be in download-only mode by default";
+          }
+          {
+            check = host.stylix.fonts.sansSerif.name == "Nunito";
+            message = "the default styling font must be Nunito";
+          }
+          {
+            check = !(builtins.any (app: app.desktop == "org.gnome.DiskUtility.desktop") host.desktop.obunny.apps);
+            message = "Applications page apps must stay out of the drawer unless allowed";
+          }
+          {
+            check = builtins.elem "wifi" host.ojuny.obunny.drawer.allow && builtins.elem "bluetooth" host.ojuny.obunny.drawer.allow;
+            message = "wifi and bluetooth must be allowed in the drawer for every user";
+          }
+          {
             check = host.ojuny.obunny.educational.bundles.age6to8.enable || host.ojuny.obunny.educational.bundles.age9to11.enable || host.ojuny.obunny.educational.bundles.age12to14.enable;
             message = "no educational age bundle is enabled";
           }

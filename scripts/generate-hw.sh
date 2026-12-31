@@ -142,11 +142,19 @@ mkdir -p "$(dirname "$hw_file")"
 
 if command -v nixos-facter >/dev/null 2>&1; then
   facter_out="$root/modules/facter.json"
+  facter_json=""
   if [ "$(id -u)" -eq 0 ]; then
-    nixos-facter >"$facter_out" 2>/dev/null || true
+    facter_json="$(nixos-facter 2>/dev/null)" || facter_json=""
   elif command -v sudo >/dev/null 2>&1; then
-    sudo -n nixos-facter >"$facter_out" 2>/dev/null || true
+    facter_json="$(sudo nixos-facter 2>/dev/null)" || facter_json=""
   fi
+  if [ -n "$facter_json" ]; then
+    printf '%s\n' "$facter_json" >"$facter_out"
+  else
+    echo "generate-hw: nixos-facter failed; hardware profile stays auto/unmatched" >&2
+  fi
+else
+  echo "generate-hw: nixos-facter not found; hardware profile stays auto/unmatched" >&2
 fi
 
 echo "generate-hw: wrote $hw_file"

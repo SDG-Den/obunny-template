@@ -4,6 +4,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
@@ -193,6 +194,38 @@ def write_modules(root, args, hw_body):
     )
 
 
+def ensure_facter(root):
+    existing = flake_structure.find_facter(root)
+    if existing:
+        return existing[0]
+    if shutil.which("nixos-facter") is None:
+        print(
+            "regenerate-hardware: nixos-facter not found; hardware profile stays auto/unmatched",
+            file=sys.stderr,
+        )
+        return None
+    command = ["nixos-facter"]
+    if os.geteuid() != 0:
+        if shutil.which("sudo") is None:
+            print(
+                "regenerate-hardware: nixos-facter needs root and sudo is unavailable; hardware profile stays auto/unmatched",
+                file=sys.stderr,
+            )
+            return None
+        command = ["sudo", "nixos-facter"]
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    if result.returncode != 0 or not result.stdout.strip():
+        print(
+            "regenerate-hardware: nixos-facter failed; hardware profile stays auto/unmatched",
+            file=sys.stderr,
+        )
+        return None
+    path = pathlib.Path(root) / "modules" / "facter.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(result.stdout, encoding="utf-8")
+    return path
+
+
 def main():
     parser = argparse.ArgumentParser(description="Regenerate the Obunny hardware modules.")
     parser.add_argument("--root", default=".")
@@ -211,11 +244,11 @@ def main():
         hw_body = hardware_body(root, args.target_root)
         write_modules(root, args, hw_body)
 
-    facter = flake_structure.find_facter(root)
+    facter = ensure_facter(root)
     report = {}
     if facter:
         try:
-            report = json.loads(facter[0].read_text())
+            report = json.loads(pathlib.Path(facter).read_text())
         except Exception:
             report = {}
     profile, state = profile_for(report, root, args.profile)

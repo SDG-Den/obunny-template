@@ -8,6 +8,8 @@ the 6 to 14 range:
 - Age 12 to 14: Anki, Krita, Inkscape and GIMP.
 
 Each bundle is a switch. Enabling a bundle adds its applications to the shared
-keyed application registry automatically, installs them through
-`desktop.obunny.apps`, and deduplicates applications shared between bundles.
-The parent does not configure the drawer separately for educational apps.
+keyed application registry and the drawer allow-list automatically, installs
+them through `desktop.obunny.apps`, and deduplicates applications shared
+between bundles. Disabling a bundle removes its applications from the
+allow-list. The parent does not configure the drawer separately for
+educational apps.

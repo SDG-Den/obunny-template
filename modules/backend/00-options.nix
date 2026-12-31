@@ -48,6 +48,16 @@
               "other"
             ];
           };
+          users = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            description = "Usernames allowed to see this application. Empty means unrestricted unless groups is set.";
+          };
+          groups = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            description = "Unix groups allowed to see this application. Empty means unrestricted unless users is set.";
+          };
         };
       };
     in
@@ -153,10 +163,10 @@
           };
 
           drawer = {
-            hidden = mkOption {
+            allow = mkOption {
               type = types.listOf types.str;
               default = [ ];
-              description = "Application ids hidden from the Obunny drawer.";
+              description = "Application ids allowed in the Obunny drawer. Applications enabled by their own toggles add themselves automatically; applications installed on the Applications page stay out unless added here.";
             };
             apps = {
               browser = mkOption { type = types.bool; default = false; };
@@ -213,6 +223,11 @@
                 types.submodule {
                   options = {
                     enable = mkOption { type = types.bool; default = true; };
+                    appId = mkOption {
+                      type = types.str;
+                      default = "";
+                      description = "Fully qualified Flatpak application id, for example org.kde.krita.";
+                    };
                     name = mkOption { type = types.str; };
                     icon = mkOption { type = types.str; default = "application-x-executable"; };
                     category = mkOption {
