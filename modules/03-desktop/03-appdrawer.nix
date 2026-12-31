@@ -37,8 +37,8 @@
         # @option widget = "switch"; label = "Reference tools"; group = "Applications";
         ojuny.obunny.drawer.apps.reference = false;
 
-        # @option widget = "list"; itemType = "string"; label = "Hidden applications"; group = "Applications"; itemLabel = "app id"; addLabel = "Hide app"; description = "Application ids to omit from the drawer. Browser, office, terminal, educational and web app pages add their enabled apps automatically.";
-        ojuny.obunny.drawer.hidden = [ ];
+        # @option widget = "list"; itemType = "string"; label = "Allowed applications"; group = "Applications"; itemLabel = "app id"; addLabel = "Allow app"; description = "Application ids allowed in the drawer in addition to apps enabled by their own toggles. Applications installed on the Applications page only appear when their id is added here.";
+        ojuny.obunny.drawer.allow = [ ];
       };
     };
 }

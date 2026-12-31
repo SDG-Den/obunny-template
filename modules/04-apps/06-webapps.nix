@@ -18,7 +18,7 @@
         # @option widget = "switch"; label = "Enable web apps"; group = "Web apps"; description = "Generate Chromium web app launchers and desktop entries governed by the shared browser policy.";
         ojuny.obunny.webappsEnable = true;
 
-        # @option widget = "table-attrset"; label = "Web apps"; group = "Web apps"; columns = [ "enable" "name" "url" "icon" ]; columnTypes = [ "bool" "str" "str" "icon" ]; keyEditable = true; iconDir = "./icons";
+        # @option widget = "table-attrset"; label = "Web apps"; group = "Web apps"; columns = [ "enable" "name" "url" "icon" ]; columnTypes = [ "bool" "str" "str" "icon" ]; iconDir = "./icons";
         ojuny.obunny.webapps = {
           /* @table-item label = "YouTube"; */
           youtube = {

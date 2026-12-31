@@ -33,6 +33,7 @@
     {
       config = lib.mkIf (cfg.browser.enable && cfg.webappsEnable) {
         ojuny.obunny.appEntries = entries;
+        ojuny.obunny.drawer.allow = map (id: "webapp-${id}") (lib.attrNames enabled);
       };
     };
 }

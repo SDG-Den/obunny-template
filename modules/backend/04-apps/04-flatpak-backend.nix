@@ -9,9 +9,9 @@
       mkEntry = id: app:
         let
           desktopItem = pkgs.makeDesktopItem {
-            name = id;
+            name = "flatpak-${id}";
             desktopName = app.name;
-            exec = "${pkgs.flatpak}/bin/flatpak run --system ${id}";
+            exec = "${pkgs.flatpak}/bin/flatpak run --system ${app.appId}";
             icon = app.icon;
             categories = [ "Utility" ];
             terminal = false;
@@ -20,7 +20,7 @@
         in
         {
           package = desktopItem;
-          desktop = "${id}.desktop";
+          desktop = "flatpak-${id}.desktop";
           icon = app.icon;
           category = app.category;
         };
@@ -46,6 +46,8 @@
         ojuny.obunny.appEntries = lib.mapAttrs' (
           id: app: lib.nameValuePair "flatpak-${id}" (mkEntry id app)
         ) enabled;
+
+        ojuny.obunny.drawer.allow = map (id: "flatpak-${id}") (lib.attrNames enabled);
       };
     };
 }

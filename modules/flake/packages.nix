@@ -65,6 +65,7 @@
           pkgs.nixos-facter
           pkgs.nixos-install-tools
           pkgs.python3
+          pkgs.sudo
           pkgs.util-linux
         ];
         text = ''

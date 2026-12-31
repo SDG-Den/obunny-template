@@ -21,8 +21,11 @@
         # @option widget = "switch"; label = "Automatic garbage collection"; group = "Garbage collection";
         nix.gc.automatic = true;
 
-        # @option widget = "switch"; label = "LAN cache"; group = "LAN cache"; description = "Share built store paths with other devices on the LAN and use their caches.";
-        services.nix-cache-discovery.enable = false;
+        # @option widget = "switch"; label = "LAN cache"; group = "LAN cache"; description = "Use LAN caches and share built store paths with other devices on the LAN.";
+        services.nix-cache-discovery.enable = true;
+
+        # @option widget = "switch"; label = "Download only"; group = "LAN cache"; description = "Use other LAN caches without serving this machine's store to peers. Enabled by default."; visibleWhen.path = "services.nix-cache-discovery.enable"; visibleWhen.equals = true;
+        services.nix-cache-discovery.receive-only = true;
 
         # @option widget = "switch"; label = "Detect LAN automatically"; group = "LAN cache"; visibleWhen.path = "services.nix-cache-discovery.enable"; visibleWhen.equals = true;
         services.nix-cache-discovery.discovery.auto = true;

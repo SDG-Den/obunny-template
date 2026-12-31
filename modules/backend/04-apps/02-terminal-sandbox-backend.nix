@@ -64,6 +64,8 @@
           icon = "utilities-terminal";
           category = "tools";
         };
+
+        ojuny.obunny.drawer.allow = [ "terminal" ];
       };
     };
 }
