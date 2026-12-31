@@ -10,7 +10,9 @@ the primary parent account, fetches the configured remote and branch, updates
 the checkout as a mirror of that branch, and exits 1 to skip the rebuild when
 the commit is unchanged or the fetch fails. The fetch is attempted up to eight
 times with five second delays so a boot where the Wi-Fi connection comes up
-after NetworkManager still updates. Exit 0 continues to the upstream
+after NetworkManager still updates. The installed flake directory is added to
+the system `safe.directory` list so the root `nix build` can read the
+parent-owned git repository. Exit 0 continues to the upstream
 `nixos-rebuild switch` command.
 Fetch failures and failed rebuilds do not stop the boot from reaching the
 display manager; a failed rebuild leaves the previous generation running.

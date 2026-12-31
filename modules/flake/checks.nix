@@ -100,6 +100,10 @@
             message = "LAN cache must be in download-only mode by default";
           }
           {
+            check = pkgs.lib.hasInfix "directory = \"/home/${host.ojuny.primaryUser}/${host.ojuny.repoPath}\"" host.environment.etc."gitconfig".text;
+            message = "auto-update flake repository must be a safe git directory for root";
+          }
+          {
             check = host.stylix.fonts.sansSerif.name == "Nunito";
             message = "the default styling font must be Nunito";
           }
