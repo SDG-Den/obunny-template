@@ -36,7 +36,7 @@
         # @option widget = "switch"; label = "Detect LAN automatically"; group = "nix-connect"; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true;
         services.nix-connect.discovery.auto = true;
 
-        # @option widget = "switch"; label = "Remote sessions"; group = "nix-connect"; advanced = true; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Enable remote in and screen casting with Sunshine and Moonlight. Sunshine starts only during a session.";
+        # @option widget = "switch"; label = "Remote sessions"; group = "nix-connect"; advanced = true; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Allow other systems to remote into or cast to this device. Outbound remote-in and cast are always available.";
         services.nix-connect.remote.enable = false;
 
         # @option widget = "switch"; label = "Remote clipboard"; group = "nix-connect"; advanced = true; visibleWhen.path = "services.nix-connect.remote.enable"; visibleWhen.equals = true; description = "Sync UTF-8 text between this device and the other end of a remote-in session.";
