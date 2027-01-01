@@ -5,6 +5,7 @@
     let
       cfg = config.ojuny.obunny.terminal;
       child = config.ojuny.childUser;
+      group = config.users.users.${child}.group;
       imageFor = {
         debian = "docker.io/library/debian:12";
         ubuntu = "docker.io/library/ubuntu:24.04";
@@ -30,10 +31,10 @@
         users.users.${child}.linger = true;
 
         systemd.tmpfiles.rules = [
-          "d /home/${child}/.local 0755 ${child} ${child} -"
-          "d /home/${child}/.local/share 0755 ${child} ${child} -"
-          "d /home/${child}/.local/share/obunny-terminal 0755 ${child} ${child} -"
-          "d ${homeDir} 0700 ${child} ${child} -"
+          "d /home/${child}/.local 0755 ${child} ${group} -"
+          "d /home/${child}/.local/share 0755 ${child} ${group} -"
+          "d /home/${child}/.local/share/obunny-terminal 0755 ${child} ${group} -"
+          "d ${homeDir} 0700 ${child} ${group} -"
         ];
 
         systemd.services."podman-obunny-terminal".after = [
