@@ -28,7 +28,7 @@
         ojuny.obunny.browser.allow = [ ];
 
         # @option widget = "list"; itemType = "string"; label = "Blocked URLs"; group = "Policy"; itemLabel = "pattern"; addLabel = "Add deny pattern"; description = "URLs, IPs and wildcard patterns blocked by the shared policy. Overlap with allow entries or enabled webapp URLs fails evaluation.";
-        ojuny.obunny.browser.deny = [ ];
+        ojuny.obunny.browser.deny = [ "https://www.pornhub.com" ];
       };
     };
 }
