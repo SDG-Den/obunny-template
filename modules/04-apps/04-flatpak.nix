@@ -16,7 +16,7 @@
 
       config = {
         # @option widget = "switch"; label = "Enable Flatpak"; group = "Flatpak"; description = "Install declarative system Flatpak applications without a Flatpak store or management surface in the child session.";
-        ojuny.obunny.flatpak.enable = false;
+        ojuny.obunny.flatpak.enable = true;
 
         # @option widget = "table-attrset"; label = "Applications"; group = "Flatpak"; columns = [ "enable" "appId" "name" "icon" "category" ]; columnTypes = [ "bool" "str" "str" "str" "str" ]; visibleWhen.path = "ojuny.obunny.flatpak.enable"; visibleWhen.equals = true;
         ojuny.obunny.flatpak.apps = { };
