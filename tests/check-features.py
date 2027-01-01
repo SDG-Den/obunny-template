@@ -96,6 +96,8 @@ def check(root):
         errors.append("terminal sandbox still uses distrobox")
     if "/.local/share 0755" not in terminal or "systemd-tmpfiles-resetup.service" not in terminal:
         errors.append("terminal sandbox volume parent directories are not created before start")
+    if "config.users.users.${child}.group" not in terminal:
+        errors.append("terminal sandbox tmpfiles rule does not use the child primary group")
 
     drawer = read(root, "modules/03-desktop/03-appdrawer.nix")
     if "ojuny.obunny.drawer.apps.browser = false;" not in drawer:
