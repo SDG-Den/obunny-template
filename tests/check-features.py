@@ -94,6 +94,8 @@ def check(root):
         errors.append("terminal sandbox is not a declarative Podman container")
     if "distrobox" in terminal:
         errors.append("terminal sandbox still uses distrobox")
+    if "/.local/share 0755" not in terminal or "systemd-tmpfiles-resetup.service" not in terminal:
+        errors.append("terminal sandbox volume parent directories are not created before start")
 
     drawer = read(root, "modules/03-desktop/03-appdrawer.nix")
     if "ojuny.obunny.drawer.apps.browser = false;" not in drawer:
