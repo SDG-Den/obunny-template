@@ -30,7 +30,15 @@
         users.users.${child}.linger = true;
 
         systemd.tmpfiles.rules = [
+          "d /home/${child}/.local 0755 ${child} ${child} -"
+          "d /home/${child}/.local/share 0755 ${child} ${child} -"
+          "d /home/${child}/.local/share/obunny-terminal 0755 ${child} ${child} -"
           "d ${homeDir} 0700 ${child} ${child} -"
+        ];
+
+        systemd.services."podman-obunny-terminal".after = [
+          "systemd-tmpfiles-setup.service"
+          "systemd-tmpfiles-resetup.service"
         ];
 
         virtualisation.oci-containers.containers.obunny-terminal = {
